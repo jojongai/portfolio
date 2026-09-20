@@ -1,5 +1,11 @@
 node_modules
 
+# Build output
+frontend/build/
+
+# macOS
+.DS_Store
+
 # Environment variables
 .env
 .env.local
