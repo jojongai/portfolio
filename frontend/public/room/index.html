@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Joseph's Room</title>
-<meta name="description" content="Jojo (Joseph) Ngai's portfolio: a pixel-art room to walk around and learn about my work, background and interests.">
+<title>Jojo's Room</title>
+<meta name="description" content="Jojo Ngai's portfolio: a pixel-art room to walk around and learn about my work, background and interests.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Silkscreen:wght@400;700&display=swap">
@@ -114,14 +114,14 @@
       <a class="pbtn" data-link="linkedin" href="#" target="_blank" rel="noopener">LinkedIn</a>
       <a class="pbtn" data-link="github" href="#" target="_blank" rel="noopener">GitHub</a>
     </nav>
-    <div class="clock"><span class="label">Joseph's time · SF</span><span id="clock">--:--</span></div>
+    <div class="clock"><span class="label">Jojo's time · SF</span><span id="clock">--:--</span></div>
   </header>
 
   <main class="stage" id="stage">
-    <canvas id="game" tabindex="0" aria-label="Joseph's bedroom. Walk with WASD or arrow keys and inspect objects to learn about Joseph."></canvas>
+    <canvas id="game" tabindex="0" aria-label="Jojo's bedroom. Walk with WASD or arrow keys and inspect objects to learn about Jojo."></canvas>
     <div class="prompt" id="prompt" hidden></div>
     <div class="textbox" id="textbox" tabindex="0" role="dialog" aria-live="polite" hidden>
-      <span class="tb-name" id="tbName">Joseph</span>
+      <span class="tb-name" id="tbName">Jojo</span>
       <p class="tb-text" id="tbText"></p>
       <div class="tb-foot"><a class="pbtn tb-link" id="tbLink" href="#" target="_blank" rel="noopener" hidden>♫ Open my Spotify</a><span class="tb-more" id="tbMore"></span></div>
     </div>
@@ -129,7 +129,7 @@
 
   <section class="dock">
     <form class="chat" id="chat" autocomplete="off">
-      <input id="chatInput" placeholder="Ask me something… try “work” or “hockey”" aria-label="Ask Joseph a question">
+      <input id="chatInput" placeholder="Ask me something… try “work” or “hockey”" aria-label="Ask Jojo a question">
       <button class="pbtn" type="submit">Send</button>
     </form>
     <p class="hint">Click on items around the room to learn more about me</p>
@@ -934,11 +934,11 @@ tb.addEventListener('click', advance);
 document.getElementById('chat').addEventListener('submit', e => {
   e.preventDefault();
   const inp = document.getElementById('chatInput'); const q = inp.value.trim().toLowerCase(); if (!q) return; inp.value = '';
-  if (/^(hi|hey|hello|yo|sup)\b/.test(q)) return openDialog('Joseph', ["Hey, I'm Joseph. Ask me about my work, my background, the Leafs, music I play or listen to, sports, Pokémon cards or where I'm from."]);
+  if (/^(hi|hey|hello|yo|sup)\b/.test(q)) return openDialog('Jojo', ["Hey, I'm Jojo. Ask me about my work, my background, the Leafs, music I play or listen to, sports, Pokémon cards or where I'm from."]);
   let bestKey = null, bestScore = 0;
   for (const [k, c] of Object.entries(CONTENT)) { const s = c.kw.reduce((n, w) => n + (q.includes(w) ? 1 : 0), 0); if (s > bestScore) { bestScore = s; bestKey = k; } }
-  if (bestKey) { flashKey = bestKey; flashT = 2.5; openDialog('Joseph', CONTENT[bestKey].pages, CONTENT[bestKey].link); }
-  else openDialog('Joseph', ["I don't have an answer for that one yet. Try asking about my work, résumé, the Leafs, music or cards."]);
+  if (bestKey) { flashKey = bestKey; flashT = 2.5; openDialog('Jojo', CONTENT[bestKey].pages, CONTENT[bestKey].link); }
+  else openDialog('Jojo', ["I don't have an answer for that one yet. Try asking about my work, résumé, the Leafs, music or cards."]);
 });
 
 /* ---------- Input ---------- */
@@ -1027,7 +1027,7 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
-setTimeout(() => openDialog('Joseph', ["Hey, I'm Joseph. Walk around my room and check things out, or ask me something below."]), 400);
+setTimeout(() => openDialog('Jojo', ["Hey, I'm Jojo. Walk around my room and check things out, or ask me something below."]), 400);
 </script>
 
 </body></html>
