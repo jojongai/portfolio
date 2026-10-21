@@ -81,6 +81,14 @@
   .tb-text { margin: 0; font-size: 19px; line-height: 1.4; min-height: 2.8em; max-width: 60ch; }
   .tb-foot { display: flex; align-items: center; gap: 12px; margin-top: 8px; min-height: 1.2em; }
   .tb-link { font-size: 12px; padding: 5px 9px; box-shadow: 0 3px 0 var(--ink); background: #1db954; color: var(--ink); }
+  .tb-chart { width: 100%; border-collapse: collapse; font-size: 16px; }
+  .tb-chart th { font-family: var(--display); font-size: 11px; font-weight: 400; letter-spacing: 0.06em; text-align: left; color: var(--muted); padding: 0 8px 6px; border-bottom: 3px solid var(--ink); }
+  .tb-chart td { padding: 5px 8px; border-bottom: 2px dashed #d6d2c2; vertical-align: middle; }
+  .tb-chart tr:last-child td { border-bottom: 0; }
+  .tb-chart .rank { width: 1%; padding-left: 0; }
+  .tb-chart .rank span { display: inline-grid; place-items: center; width: 24px; height: 24px; font-family: var(--display); font-size: 12px; background: var(--gold); border: 2px solid var(--ink); border-radius: 3px; }
+  .tb-chart .song { display: flex; align-items: center; gap: 8px; }
+  .tb-chart .cover { flex: none; width: 34px; height: 34px; object-fit: cover; border: 2px solid var(--ink); border-radius: 3px; background: var(--ink); color: var(--gold); display: grid; place-items: center; font-size: 16px; box-sizing: border-box; }
   .tb-more { margin-left: auto; font-family: var(--display); font-size: 11px; color: var(--muted); letter-spacing: 0.05em; }
 
   .dock {
@@ -104,6 +112,8 @@
   @media (max-width: 520px) {
     .pbtn { font-size: 11px; padding: 5px 7px; }
     .tb-text { font-size: 17px; }
+    .tb-chart { font-size: 14px; }
+    .tb-chart td, .tb-chart th { padding-left: 5px; padding-right: 5px; }
   }
 </style>
 
@@ -123,6 +133,7 @@
     <div class="textbox" id="textbox" tabindex="0" role="dialog" aria-live="polite" hidden>
       <span class="tb-name" id="tbName">Jojo</span>
       <p class="tb-text" id="tbText"></p>
+      <table class="tb-chart" id="tbChart" hidden></table>
       <div class="tb-foot"><a class="pbtn tb-link" id="tbLink" href="#" target="_blank" rel="noopener" hidden>♫ Open my Spotify</a><span class="tb-more" id="tbMore"></span></div>
     </div>
   </main>
@@ -159,7 +170,7 @@ const CONTENT = {
     "[Add a favourite Leafs, Raptors or Jays moment.]" ] },
   spotify: { name: 'Record player', link: 'spotify', kw: ['spotify','music','song','songs','listen','listening','playlist','artist','artists','band','genre','taste','vinyl','record','records'], pages: [
     "Here's my current rotation: the songs and artists I keep coming back to.",
-    "[Add your favourite genres and the three artists you can't stop playing.]" ] },
+    { chart: 'rotation' } ] },
   cards: { name: 'Card shelf', kw: ['pokemon','pokémon','cards','card','collect','collection','trading'], pages: [
     "Part of my Pokémon card collection, kept where I can see it from the desk.",
     "[Add your favourite card and how long you've been collecting.]" ] },
@@ -168,6 +179,18 @@ const CONTENT = {
     "[Add your home mountain, your position, or where you play.]" ] },
   window: { name: 'Window', kw: ['where','live','from','toronto','mississauga','san francisco','sf','canada','ontario'], pages: [
     "I'm originally from Mississauga, Ontario. These days I live and work in San Francisco." ] },
+};
+
+// Record player chart, ranked 1-5. img is a path like '/room/covers/song.jpg' (leave '' for a placeholder tile).
+const ROTATION = {
+  artists: ['Artist 1', 'Artist 2', 'Artist 3', 'Artist 4', 'Artist 5'],
+  songs: [
+    { title: 'Song title', img: '' },
+    { title: 'Song title', img: '' },
+    { title: 'Song title', img: '' },
+    { title: 'Song title', img: '' },
+    { title: 'Song title', img: '' },
+  ],
 };
 /* -------------------------------- */
 
@@ -906,7 +929,26 @@ function update(dt) {
 /* ---------- Dialogue ---------- */
 const tb = document.getElementById('textbox'), tbName = document.getElementById('tbName'), tbText = document.getElementById('tbText'), tbMore = document.getElementById('tbMore');
 const dialog = { open: false, pages: [], page: 0, n: 0 };
-const tbLink = document.getElementById('tbLink');
+const tbLink = document.getElementById('tbLink'), tbChart = document.getElementById('tbChart');
+// A page is either a string (typed out) or { chart: 'rotation' } (shown at once).
+const pageLen = p => (typeof p === 'string' ? p.length : 0);
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function renderChart() {
+  const head = el('thead'), hr = el('tr');
+  for (const h of ['#', 'Artists', 'Songs']) hr.append(el('th', h === '#' ? 'rank' : '', h));
+  head.append(hr);
+  const body = el('tbody');
+  for (let i = 0; i < 5; i++) {
+    const s = ROTATION.songs[i] || {}, tr = el('tr'), rank = el('td', 'rank'), song = el('div', 'song');
+    rank.append(el('span', '', i + 1));
+    const cover = s.img ? Object.assign(el('img', 'cover'), { src: s.img, alt: '' }) : el('span', 'cover', '♫');
+    song.append(cover, el('span', '', s.title || ''));
+    const sc = el('td'); sc.append(song);
+    tr.append(rank, el('td', '', ROTATION.artists[i] || ''), sc);
+    body.append(tr);
+  }
+  tbChart.replaceChildren(head, body);
+}
 function openDialog(name, pages, link) {
   Object.assign(dialog, { open: true, pages, page: 0, n: reduceMotion ? 1e9 : 0 });
   tbName.textContent = name; tb.hidden = false;
@@ -919,14 +961,16 @@ tbLink.addEventListener('click', e => {
 function openItem(key) { const c = CONTENT[key]; if (c) { flashKey = key; flashT = 1.5; openDialog(c.name, c.pages, c.link); } }
 function closeDialog() { dialog.open = false; tb.hidden = true; }
 function advance() {
-  const full = dialog.pages[dialog.page].length;
+  const full = pageLen(dialog.pages[dialog.page]);
   if (dialog.n < full) { dialog.n = full; drawText(); return; }
   if (dialog.page < dialog.pages.length - 1) { dialog.page++; dialog.n = reduceMotion ? 1e9 : 0; drawText(); } else closeDialog();
 }
 function drawText() {
-  const t = dialog.pages[dialog.page];
-  tbText.textContent = t.slice(0, Math.floor(dialog.n));
-  tbMore.textContent = dialog.n >= t.length ? (dialog.page < dialog.pages.length - 1 ? 'Next ▸' : 'Close ✕') : '';
+  const t = dialog.pages[dialog.page], isChart = typeof t !== 'string';
+  tbText.hidden = isChart; tbChart.hidden = !isChart;
+  if (isChart) renderChart();
+  else tbText.textContent = t.slice(0, Math.floor(dialog.n));
+  tbMore.textContent = dialog.n >= pageLen(t) ? (dialog.page < dialog.pages.length - 1 ? 'Next ▸' : 'Close ✕') : '';
 }
 tb.addEventListener('click', advance);
 
@@ -1022,7 +1066,7 @@ let last = performance.now();
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   update(dt);
-  if (dialog.open) { const t = dialog.pages[dialog.page]; if (dialog.n < t.length) { dialog.n += 48 * dt; drawText(); } }
+  if (dialog.open) { const t = dialog.pages[dialog.page]; if (dialog.n < pageLen(t)) { dialog.n += 48 * dt; drawText(); } }
   render(now); placePrompt();
   requestAnimationFrame(loop);
 }
