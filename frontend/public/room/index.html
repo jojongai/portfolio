@@ -179,6 +179,14 @@
     .rings i { height: 8px; margin-left: -6px; width: calc(var(--spine) + 4px); }
     .tb-chart td, .tb-chart th { padding-left: 5px; padding-right: 5px; }
   }
+  /* Smallest phones: a long single word like Passionfruit must still fit. */
+  @media (max-width: 360px) {
+    .textbox.is-chart { padding-left: 14px; padding-right: 14px; }
+    .tb-chart { --cover: 28px; --rank: 20px; font-size: 13px; }
+    .tb-chart .song { gap: 5px; }
+    .tb-chart td, .tb-chart th { padding-left: 3px; padding-right: 3px; }
+    .tb-chart .rank span { font-size: 11px; }
+  }
 </style>
 
 <div class="app">
