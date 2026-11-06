@@ -97,8 +97,10 @@
     top: 50%; bottom: auto; transform: translate(-50%, calc(-50% + 8px)); width: fit-content; max-width: none; cursor: default;
     padding: 28px var(--edge) 14px;
     background: linear-gradient(90deg, #8f241d 0, #c23a30 34px); border-radius: 10px;
-    box-shadow: 0 6px 0 var(--ink), 0 0 0 100vmax #1e2233b8;
+    box-shadow: 0 6px 0 var(--ink);
   }
+  .tb-backdrop { display: none; position: fixed; inset: 0; z-index: 2; background: #1e2233b8; cursor: pointer; }
+  .stage:has(.is-binder) .tb-backdrop { display: block; }
   .textbox.is-binder::before { content: ''; position: absolute; inset: 4px; border: 2px dashed #ffffff59; border-radius: 6px; pointer-events: none; }
   .is-binder .tb-name { background: var(--gold); color: var(--ink); }
   .is-binder .tb-foot { position: absolute; top: 9px; right: 14px; margin: 0; min-height: 0; }
@@ -139,8 +141,8 @@
   @media (prefers-reduced-motion: reduce) { .holo::after { animation: none; background-position: 50% 0; } button.slot { transition: none; } }
   .card-zoom { position: fixed; z-index: 4; inset: 0; display: grid; place-items: center; padding: 16px; background: #1e2233d9; cursor: zoom-out; }
   .card-zoom figure { margin: 0; display: grid; justify-items: center; gap: 10px; }
-  .card-zoom .big { position: relative; overflow: hidden; border-radius: 4.8% / 3.4%; line-height: 0; }
-  .card-zoom img { max-width: min(360px, 100%); max-height: calc(100dvh - 130px); display: block; border-radius: 4.8% / 3.4%; }
+  .card-zoom .big { position: relative; overflow: hidden; aspect-ratio: 63 / 88; width: min(420px, 100vw - 32px, (100dvh - 130px) * 63 / 88); border-radius: 4.8% / 3.4%; }
+  .card-zoom img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .card-zoom figcaption { max-width: 360px; text-align: center; color: var(--paper); font-size: 17px; line-height: 1.3; }
   .card-zoom figcaption b { display: block; font-family: var(--display); font-weight: 400; font-size: 14px; color: var(--gold); }
   .tb-more { margin-left: auto; font-family: var(--display); font-size: 11px; color: var(--muted); letter-spacing: 0.05em; }
@@ -188,6 +190,7 @@
   <main class="stage" id="stage">
     <canvas id="game" tabindex="0" aria-label="Jojo's bedroom. Walk with WASD or arrow keys and inspect objects to learn about Jojo."></canvas>
     <div class="prompt" id="prompt" hidden></div>
+    <div class="tb-backdrop" id="tbBackdrop"></div>
     <div class="textbox" id="textbox" tabindex="0" role="dialog" aria-live="polite" hidden>
       <span class="tb-name" id="tbName">Jojo</span>
       <p class="tb-text" id="tbText"></p>
@@ -1061,7 +1064,7 @@ tbLink.addEventListener('click', e => {
   e.stopPropagation();
 });
 function openItem(key) { const c = CONTENT[key]; if (c) { flashKey = key; flashT = 1.5; openDialog(c.name, c.pages, c.link); } }
-function closeDialog() { dialog.open = false; tb.hidden = true; }
+function closeDialog() { dialog.open = false; tb.hidden = true; tb.classList.remove('is-binder'); }
 function advance() {
   const full = pageLen(dialog.pages[dialog.page]);
   if (dialog.n < full) { dialog.n = full; drawText(); return; }
@@ -1076,7 +1079,12 @@ function drawText() {
   else tbText.textContent = t.slice(0, Math.floor(dialog.n));
   tbMore.textContent = dialog.n >= pageLen(t) ? (dialog.page < dialog.pages.length - 1 ? 'Next ▸' : 'Close ✕') : '';
 }
-tb.addEventListener('click', advance);
+tb.addEventListener('click', e => {
+  // The binder cover isn't a button: it only closes from its Close label or the backdrop.
+  if (tb.classList.contains('is-binder') && !e.target.closest('.tb-more')) return;
+  advance();
+});
+document.getElementById('tbBackdrop').addEventListener('click', closeDialog);
 
 /* ---------- Chat (demo replies; swap for an LLM call later) ---------- */
 document.getElementById('chat').addEventListener('submit', e => {
