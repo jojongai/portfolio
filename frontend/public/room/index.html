@@ -81,14 +81,15 @@
   .tb-text { margin: 0; font-size: 19px; line-height: 1.4; min-height: 2.8em; max-width: 60ch; }
   .tb-foot { display: flex; align-items: center; gap: 12px; margin-top: 8px; min-height: 1.2em; }
   .tb-link { font-size: 12px; padding: 5px 9px; box-shadow: 0 3px 0 var(--ink); background: #1db954; color: var(--ink); }
-  .tb-chart { width: 100%; border-collapse: collapse; font-size: 16px; }
-  .tb-chart th { font-family: var(--display); font-size: 11px; font-weight: 400; letter-spacing: 0.06em; text-align: left; color: var(--muted); padding: 0 8px 6px; border-bottom: 3px solid var(--ink); }
+  .textbox.is-chart { width: min(720px, calc(100% - 32px)); }
+  .tb-chart { --cover: 44px; --rank: 30px; width: 100%; border-collapse: collapse; font-size: 20px; }
+  .tb-chart th { font-family: var(--display); font-size: 13px; font-weight: 400; letter-spacing: 0.06em; text-align: left; color: var(--muted); padding: 0 8px 6px; border-bottom: 3px solid var(--ink); }
   .tb-chart td { padding: 5px 8px; border-bottom: 2px dashed #d6d2c2; vertical-align: middle; }
   .tb-chart tr:last-child td { border-bottom: 0; }
   .tb-chart .rank { width: 1%; padding-left: 0; }
-  .tb-chart .rank span { display: inline-grid; place-items: center; width: 24px; height: 24px; font-family: var(--display); font-size: 12px; background: var(--gold); border: 2px solid var(--ink); border-radius: 3px; }
+  .tb-chart .rank span { display: inline-grid; place-items: center; width: var(--rank); height: var(--rank); font-family: var(--display); font-size: 15px; background: var(--gold); border: 2px solid var(--ink); border-radius: 3px; }
   .tb-chart .song { display: flex; align-items: center; gap: 8px; }
-  .tb-chart .cover { flex: none; width: 34px; height: 34px; object-fit: cover; border: 2px solid var(--ink); border-radius: 3px; background: var(--ink); color: var(--gold); display: grid; place-items: center; font-size: 16px; box-sizing: border-box; }
+  .tb-chart .cover { flex: none; width: var(--cover); height: var(--cover); object-fit: cover; border: 2px solid var(--ink); border-radius: 3px; background: var(--ink); color: var(--gold); display: grid; place-items: center; font-size: 20px; box-sizing: border-box; }
   /* Binder: the dialog box becomes the cover and opens as a centered pop-up. */
   .stage:has(.is-binder) { z-index: 3; }
   .app:has(.is-binder) .dock { visibility: hidden; }
@@ -145,6 +146,8 @@
   .card-zoom img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .card-zoom figcaption { max-width: 360px; text-align: center; color: var(--paper); font-size: 17px; line-height: 1.3; }
   .card-zoom figcaption b { display: block; font-family: var(--display); font-weight: 400; font-size: 14px; color: var(--gold); }
+  /* Short screens keep the compact chart so all five rows fit. */
+  @media (max-height: 620px) { .tb-chart { --cover: 28px; --rank: 22px; font-size: 15px; } .tb-chart td { padding-top: 2px; padding-bottom: 2px; } }
   .tb-more { margin-left: auto; font-family: var(--display); font-size: 11px; color: var(--muted); letter-spacing: 0.05em; }
 
   .dock {
@@ -168,7 +171,7 @@
   @media (max-width: 520px) {
     .pbtn { font-size: 11px; padding: 5px 7px; }
     .tb-text { font-size: 17px; }
-    .tb-chart { font-size: 14px; }
+    .tb-chart { --cover: 38px; --rank: 26px; font-size: 16px; }
     /* Every pixel goes to the cards on a phone. */
     .textbox.is-binder { --edge: 6px; --pad: 5px; --gap: 4px; --spine: 16px; background: linear-gradient(90deg, #8f241d 0, #c23a30 20px); }
     .textbox.is-binder::before { inset: 2px; }
@@ -1073,7 +1076,7 @@ function advance() {
 function drawText() {
   const t = dialog.pages[dialog.page], isText = typeof t === 'string';
   tbText.hidden = !isText; tbChart.hidden = !t.chart; tbBinder.hidden = !t.binder;
-  tb.classList.toggle('is-binder', !!t.binder);
+  tb.classList.toggle('is-binder', !!t.binder); tb.classList.toggle('is-chart', !!t.chart);
   if (t.chart) renderChart();
   else if (t.binder) renderBinder();
   else tbText.textContent = t.slice(0, Math.floor(dialog.n));
