@@ -89,6 +89,33 @@
   .tb-chart .rank span { display: inline-grid; place-items: center; width: 24px; height: 24px; font-family: var(--display); font-size: 12px; background: var(--gold); border: 2px solid var(--ink); border-radius: 3px; }
   .tb-chart .song { display: flex; align-items: center; gap: 8px; }
   .tb-chart .cover { flex: none; width: 34px; height: 34px; object-fit: cover; border: 2px solid var(--ink); border-radius: 3px; background: var(--ink); color: var(--gold); display: grid; place-items: center; font-size: 16px; box-sizing: border-box; }
+  .tb-binder {
+    --card-w: min(107px, calc((100dvh - 290px) / 3 * 63 / 88), calc((100vw - 110px) / 3));
+    display: grid; grid-template-columns: repeat(3, var(--card-w)); justify-content: center; gap: 8px;
+    padding: 10px; background: var(--frame); border: 3px solid var(--ink); border-radius: 4px; cursor: default;
+  }
+  .slot {
+    position: relative; aspect-ratio: 63 / 88; padding: 0; overflow: hidden; display: grid; place-items: center;
+    font-family: var(--display); font-size: 20px; color: #ffffff66;
+    background: #ffffff1f; border: 2px solid var(--ink); border-radius: 4px;
+  }
+  button.slot { cursor: zoom-in; background: var(--ink); transition: transform 120ms; }
+  button.slot:hover { transform: translateY(-3px); }
+  button.slot:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
+  .slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .holo::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color-dodge; opacity: 0.45; background-size: 250% 250%;
+    background-image: linear-gradient(115deg, transparent 30%, #ff77cc66 42%, #ffe06688 50%, #66e0ff66 58%, transparent 70%);
+    animation: holo 3.5s linear infinite;
+  }
+  @keyframes holo { from { background-position: 120% 0; } to { background-position: -20% 0; } }
+  @media (prefers-reduced-motion: reduce) { .holo::after { animation: none; background-position: 50% 0; } button.slot { transition: none; } }
+  .card-zoom { position: fixed; z-index: 4; inset: 0; display: grid; place-items: center; padding: 16px; background: #1e2233d9; cursor: zoom-out; }
+  .card-zoom figure { margin: 0; display: grid; justify-items: center; gap: 10px; }
+  .card-zoom .big { position: relative; overflow: hidden; border-radius: 10px; line-height: 0; }
+  .card-zoom img { max-width: min(360px, 100%); max-height: calc(100dvh - 130px); display: block; }
+  .card-zoom figcaption { max-width: 360px; text-align: center; color: var(--paper); font-size: 17px; line-height: 1.3; }
+  .card-zoom figcaption b { display: block; font-family: var(--display); font-weight: 400; font-size: 14px; color: var(--gold); }
   .tb-more { margin-left: auto; font-family: var(--display); font-size: 11px; color: var(--muted); letter-spacing: 0.05em; }
 
   .dock {
@@ -113,6 +140,8 @@
     .pbtn { font-size: 11px; padding: 5px 7px; }
     .tb-text { font-size: 17px; }
     .tb-chart { font-size: 14px; }
+    /* The HUD wraps to two rows here, so leave room for it above the binder. */
+    .tb-binder { --card-w: min(107px, calc((100dvh - 350px) / 3 * 63 / 88), calc((100vw - 110px) / 3)); }
     .tb-chart td, .tb-chart th { padding-left: 5px; padding-right: 5px; }
   }
 </style>
@@ -134,6 +163,7 @@
       <span class="tb-name" id="tbName">Jojo</span>
       <p class="tb-text" id="tbText"></p>
       <table class="tb-chart" id="tbChart" hidden></table>
+      <div class="tb-binder" id="tbBinder" hidden></div>
       <div class="tb-foot"><a class="pbtn tb-link" id="tbLink" href="#" target="_blank" rel="noopener" hidden>♫ Open my Spotify</a><span class="tb-more" id="tbMore"></span></div>
     </div>
   </main>
@@ -145,6 +175,7 @@
     </form>
     <p class="hint">Click on items around the room to learn more about me</p>
   </section>
+  <div class="card-zoom" id="cardZoom" role="dialog" aria-modal="true" tabindex="-1" hidden></div>
   <div class="toast" id="toast" hidden></div>
 </div>
 
@@ -172,8 +203,8 @@ const CONTENT = {
     "Here's my current rotation: the songs and artists I keep coming back to.",
     { chart: 'rotation' } ] },
   cards: { name: 'Card shelf', kw: ['pokemon','pokémon','cards','card','collect','collection','trading'], pages: [
-    "Part of my Pokémon card collection, kept where I can see it from the desk.",
-    "[Add your favourite card and how long you've been collecting.]" ] },
+    "My 9 most prized Pokémon cards. Click one for a closer look.",
+    { binder: true } ] },
   sports: { name: 'Sports', kw: ['ski','skis','skiing','snowboard','snowboarding','mountain','winter','sport','sports','gym','weights','lift','lifting','workout','fitness','glove','basketball'], pages: [
     "Skis, a snowboard, dumbbells, a baseball glove and a basketball. Winter weekends belong to the mountains. The rest of the year it's lifting, baseball and some basketball.",
     "[Add your home mountain, your position, or where you play.]" ] },
@@ -192,6 +223,19 @@ const ROTATION = {
     { title: 'Song title', img: '' },
   ],
 };
+
+// Card shelf binder, filled left to right. img is a path like '/room/cards/charizard.jpg'; holo adds the shimmer; note shows when zoomed.
+const BINDER = [
+  { name: '', img: '', holo: false, note: '' },
+  { name: '', img: '', holo: false, note: '' },
+  { name: '', img: '', holo: false, note: '' },
+  { name: '', img: '', holo: false, note: '' },
+  { name: '', img: '', holo: false, note: '' },
+  { name: '', img: '', holo: false, note: '' },
+  { name: '', img: '', holo: false, note: '' },
+  { name: '', img: '', holo: false, note: '' },
+  { name: '', img: '', holo: false, note: '' },
+];
 /* -------------------------------- */
 
 let LW = 360, LH = 240, OX = 180, OY = 92, SCALE = 2;
@@ -930,7 +974,8 @@ function update(dt) {
 const tb = document.getElementById('textbox'), tbName = document.getElementById('tbName'), tbText = document.getElementById('tbText'), tbMore = document.getElementById('tbMore');
 const dialog = { open: false, pages: [], page: 0, n: 0 };
 const tbLink = document.getElementById('tbLink'), tbChart = document.getElementById('tbChart');
-// A page is either a string (typed out) or { chart: 'rotation' } (shown at once).
+const tbBinder = document.getElementById('tbBinder'), cardZoom = document.getElementById('cardZoom');
+// A page is either a string (typed out) or a { chart } / { binder } panel (shown at once).
 const pageLen = p => (typeof p === 'string' ? p.length : 0);
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function renderChart() {
@@ -949,6 +994,30 @@ function renderChart() {
   }
   tbChart.replaceChildren(head, body);
 }
+function renderBinder() {
+  tbBinder.replaceChildren(...Array.from({ length: 9 }, (_, i) => {
+    const c = BINDER[i];
+    if (!c || !c.img) return el('div', 'slot', '?');
+    const b = el('button', 'slot' + (c.holo ? ' holo' : ''));
+    b.type = 'button'; b.setAttribute('aria-label', `Zoom in on ${c.name}`);
+    b.append(Object.assign(el('img'), { src: c.img, alt: '' }));
+    b.addEventListener('click', () => openZoom(c, b));
+    return b;
+  }));
+}
+// Clicks inside the binder pick a card; they shouldn't also turn the dialog page.
+tbBinder.addEventListener('click', e => e.stopPropagation());
+let zoomFrom = null;
+function openZoom(c, from) {
+  const fig = el('figure'), big = el('div', 'big' + (c.holo ? ' holo' : '')), cap = el('figcaption');
+  big.append(Object.assign(el('img'), { src: c.img, alt: c.name }));
+  cap.append(el('b', '', c.name)); if (c.note) cap.append(c.note);
+  fig.append(big, cap);
+  cardZoom.replaceChildren(fig); cardZoom.setAttribute('aria-label', c.name);
+  cardZoom.hidden = false; zoomFrom = from; cardZoom.focus();
+}
+function closeZoom() { cardZoom.hidden = true; if (zoomFrom) zoomFrom.focus(); zoomFrom = null; }
+cardZoom.addEventListener('click', closeZoom);
 function openDialog(name, pages, link) {
   Object.assign(dialog, { open: true, pages, page: 0, n: reduceMotion ? 1e9 : 0 });
   tbName.textContent = name; tb.hidden = false;
@@ -966,9 +1035,10 @@ function advance() {
   if (dialog.page < dialog.pages.length - 1) { dialog.page++; dialog.n = reduceMotion ? 1e9 : 0; drawText(); } else closeDialog();
 }
 function drawText() {
-  const t = dialog.pages[dialog.page], isChart = typeof t !== 'string';
-  tbText.hidden = isChart; tbChart.hidden = !isChart;
-  if (isChart) renderChart();
+  const t = dialog.pages[dialog.page], isText = typeof t === 'string';
+  tbText.hidden = !isText; tbChart.hidden = !t.chart; tbBinder.hidden = !t.binder;
+  if (t.chart) renderChart();
+  else if (t.binder) renderBinder();
   else tbText.textContent = t.slice(0, Math.floor(dialog.n));
   tbMore.textContent = dialog.n >= pageLen(t) ? (dialog.page < dialog.pages.length - 1 ? 'Next ▸' : 'Close ✕') : '';
 }
@@ -990,6 +1060,7 @@ const typing = e => e.target instanceof HTMLInputElement;
 addEventListener('keydown', e => {
   if (typing(e)) return;
   const k = e.key.toLowerCase();
+  if (!cardZoom.hidden) { if (k === 'escape' || k === 'e' || k === ' ' || k === 'enter') { e.preventDefault(); closeZoom(); } return; }
   if (DIRS[k]) { keys.add(k); e.preventDefault(); }
   else if (k === 'e' || k === ' ' || k === 'enter') {
     if (e.target.closest && e.target.closest('a,button')) return;
