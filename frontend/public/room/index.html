@@ -89,20 +89,47 @@
   .tb-chart .rank span { display: inline-grid; place-items: center; width: 24px; height: 24px; font-family: var(--display); font-size: 12px; background: var(--gold); border: 2px solid var(--ink); border-radius: 3px; }
   .tb-chart .song { display: flex; align-items: center; gap: 8px; }
   .tb-chart .cover { flex: none; width: 34px; height: 34px; object-fit: cover; border: 2px solid var(--ink); border-radius: 3px; background: var(--ink); color: var(--gold); display: grid; place-items: center; font-size: 16px; box-sizing: border-box; }
+  /* Binder: the dialog box becomes the cover and opens as a centered pop-up. */
+  .stage:has(.is-binder) { z-index: 3; }
+  .app:has(.is-binder) .dock { visibility: hidden; }
+  .textbox.is-binder {
+    --edge: 12px; --pad: 8px; --gap: 8px; --spine: 28px;
+    top: 50%; bottom: auto; transform: translate(-50%, calc(-50% + 8px)); width: fit-content; max-width: none; cursor: default;
+    padding: 28px var(--edge) 14px;
+    background: linear-gradient(90deg, #8f241d 0, #c23a30 34px); border-radius: 10px;
+    box-shadow: 0 6px 0 var(--ink), 0 0 0 100vmax #1e2233b8;
+  }
+  .textbox.is-binder::before { content: ''; position: absolute; inset: 4px; border: 2px dashed #ffffff59; border-radius: 6px; pointer-events: none; }
+  .is-binder .tb-name { background: var(--gold); color: var(--ink); }
+  .is-binder .tb-foot { position: absolute; top: 9px; right: 14px; margin: 0; min-height: 0; }
+  .is-binder .tb-more { color: var(--paper); cursor: pointer; }
   .tb-binder {
-    --card-w: min(107px, calc((100dvh - 290px) / 3 * 63 / 88), calc((100vw - 110px) / 3));
-    display: grid; grid-template-columns: repeat(3, var(--card-w)); justify-content: center; gap: 8px;
-    padding: 10px; background: var(--frame); border: 3px solid var(--ink); border-radius: 4px; cursor: default;
+    --card-w: min(190px, calc((100dvh - 124px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) / 3 * 63 / 88), calc((100vw - 2 * var(--edge) - 2 * var(--pad) - 2 * var(--gap) - var(--spine) - 18px) / 3));
+    position: relative; display: flex; background: #23273a; border: 2px solid var(--ink); border-radius: 4px; cursor: default;
   }
+  .rings { flex: none; width: var(--spine); display: flex; flex-direction: column; justify-content: space-around; align-items: flex-start; background: #1a1d2c; border-right: 2px solid #0f1120; }
+  /* Each ring runs from the spine, over the gutter, into a punched hole in the page. */
+  .rings i {
+    position: relative; display: block; width: calc(var(--spine) + 7px); height: 10px; margin-left: -9px; z-index: 2;
+    background: linear-gradient(#ffffff, #aeb6c6 55%, #6d7690); border: 2px solid var(--ink); border-radius: 6px; box-sizing: border-box;
+  }
+  .pockets { display: grid; grid-template-columns: repeat(3, var(--card-w)); gap: var(--gap); padding: var(--pad); }
+  /* Clear plastic sleeve: seam around the edge, stiff lip on top, glare across the front. */
   .slot {
-    position: relative; aspect-ratio: 63 / 88; padding: 0; overflow: hidden; display: grid; place-items: center;
-    font-family: var(--display); font-size: 20px; color: #ffffff66;
-    background: #ffffff1f; border: 2px solid var(--ink); border-radius: 4px;
+    position: relative; aspect-ratio: 63 / 88; padding: 0; overflow: hidden; display: block; box-sizing: border-box;
+    background: #ffffff0f; border: 2px solid #ffffff38; border-radius: 3px;
   }
-  button.slot { cursor: zoom-in; background: var(--ink); transition: transform 120ms; }
+  .slot::before {
+    content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background:
+      linear-gradient(#ffffff40, #ffffff40) top / 100% 3px no-repeat,
+      linear-gradient(125deg, #ffffff2e 0 14%, transparent 14% 24%, #ffffff17 24% 31%, transparent 31%);
+  }
+  button.slot { cursor: zoom-in; transition: transform 120ms; }
   button.slot:hover { transform: translateY(-3px); }
   button.slot:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
-  .slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .slot img { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); object-fit: cover; display: block; border-radius: 4.8% / 3.4%; }
+  .slot.holo::after { inset: 4px; z-index: 1; border-radius: 4.8% / 3.4%; }
   .holo::after {
     content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: color-dodge; opacity: 0.45; background-size: 250% 250%;
     background-image: linear-gradient(115deg, transparent 30%, #ff77cc66 42%, #ffe06688 50%, #66e0ff66 58%, transparent 70%);
@@ -112,8 +139,8 @@
   @media (prefers-reduced-motion: reduce) { .holo::after { animation: none; background-position: 50% 0; } button.slot { transition: none; } }
   .card-zoom { position: fixed; z-index: 4; inset: 0; display: grid; place-items: center; padding: 16px; background: #1e2233d9; cursor: zoom-out; }
   .card-zoom figure { margin: 0; display: grid; justify-items: center; gap: 10px; }
-  .card-zoom .big { position: relative; overflow: hidden; border-radius: 10px; line-height: 0; }
-  .card-zoom img { max-width: min(360px, 100%); max-height: calc(100dvh - 130px); display: block; }
+  .card-zoom .big { position: relative; overflow: hidden; border-radius: 4.8% / 3.4%; line-height: 0; }
+  .card-zoom img { max-width: min(360px, 100%); max-height: calc(100dvh - 130px); display: block; border-radius: 4.8% / 3.4%; }
   .card-zoom figcaption { max-width: 360px; text-align: center; color: var(--paper); font-size: 17px; line-height: 1.3; }
   .card-zoom figcaption b { display: block; font-family: var(--display); font-weight: 400; font-size: 14px; color: var(--gold); }
   .tb-more { margin-left: auto; font-family: var(--display); font-size: 11px; color: var(--muted); letter-spacing: 0.05em; }
@@ -140,8 +167,10 @@
     .pbtn { font-size: 11px; padding: 5px 7px; }
     .tb-text { font-size: 17px; }
     .tb-chart { font-size: 14px; }
-    /* The HUD wraps to two rows here, so leave room for it above the binder. */
-    .tb-binder { --card-w: min(107px, calc((100dvh - 350px) / 3 * 63 / 88), calc((100vw - 110px) / 3)); }
+    /* Every pixel goes to the cards on a phone. */
+    .textbox.is-binder { --edge: 6px; --pad: 5px; --gap: 4px; --spine: 16px; background: linear-gradient(90deg, #8f241d 0, #c23a30 20px); }
+    .textbox.is-binder::before { inset: 2px; }
+    .rings i { height: 8px; margin-left: -6px; width: calc(var(--spine) + 4px); }
     .tb-chart td, .tb-chart th { padding-left: 5px; padding-right: 5px; }
   }
 </style>
@@ -226,8 +255,8 @@ const ROTATION = {
 
 // Card shelf binder, filled left to right. img is a path like '/room/cards/charizard.jpg'; holo adds the shimmer; note shows when zoomed.
 const BINDER = [
-  { name: '', img: '', holo: false, note: '' },
-  { name: '', img: '', holo: false, note: '' },
+  { name: 'Poncho Pikachu (Mega Rayquaza)', img: '/room/cards/poncho-pikachu-rayquaza.jpg', holo: true, note: '' },
+  { name: 'Poncho Pikachu (Shiny Mega Rayquaza)', img: '/room/cards/poncho-pikachu-shiny-rayquaza.jpg', holo: true, note: '' },
   { name: '', img: '', holo: false, note: '' },
   { name: '', img: '', holo: false, note: '' },
   { name: '', img: '', holo: false, note: '' },
@@ -995,15 +1024,19 @@ function renderChart() {
   tbChart.replaceChildren(head, body);
 }
 function renderBinder() {
-  tbBinder.replaceChildren(...Array.from({ length: 9 }, (_, i) => {
+  const rings = el('div', 'rings'), pockets = el('div', 'pockets');
+  rings.setAttribute('aria-hidden', 'true');
+  rings.append(el('i'), el('i'), el('i'));
+  pockets.append(...Array.from({ length: 9 }, (_, i) => {
     const c = BINDER[i];
-    if (!c || !c.img) return el('div', 'slot', '?');
+    if (!c || !c.img) return el('div', 'slot');
     const b = el('button', 'slot' + (c.holo ? ' holo' : ''));
     b.type = 'button'; b.setAttribute('aria-label', `Zoom in on ${c.name}`);
     b.append(Object.assign(el('img'), { src: c.img, alt: '' }));
     b.addEventListener('click', () => openZoom(c, b));
     return b;
   }));
+  tbBinder.replaceChildren(rings, pockets);
 }
 // Clicks inside the binder pick a card; they shouldn't also turn the dialog page.
 tbBinder.addEventListener('click', e => e.stopPropagation());
@@ -1037,6 +1070,7 @@ function advance() {
 function drawText() {
   const t = dialog.pages[dialog.page], isText = typeof t === 'string';
   tbText.hidden = !isText; tbChart.hidden = !t.chart; tbBinder.hidden = !t.binder;
+  tb.classList.toggle('is-binder', !!t.binder);
   if (t.chart) renderChart();
   else if (t.binder) renderBinder();
   else tbText.textContent = t.slice(0, Math.floor(dialog.n));
