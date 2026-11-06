@@ -149,6 +149,7 @@
   /* Short screens keep the compact chart so all five rows fit. */
   @media (max-height: 620px) { .tb-chart { --cover: 28px; --rank: 22px; font-size: 15px; } .tb-chart td { padding-top: 2px; padding-bottom: 2px; } }
   .tb-chart .cover.round { border-radius: 50%; }
+  .tb-chart .ft { display: block; font-size: 0.72em; line-height: 1.2; color: var(--muted); }
   .tb-more { margin-left: auto; font-family: var(--display); font-size: 11px; color: var(--muted); letter-spacing: 0.05em; }
 
   .dock {
@@ -263,7 +264,7 @@ const ROTATION = {
     { name: 'Keshi', img: '/room/music/keshi.jpg' },
     { name: 'Taylor Swift', img: '/room/music/taylor.jpeg' },
     { name: 'Drake', img: '/room/music/drake.jpeg' },
-    { name: 'Jeremy Zucker', img: '/room/music/jeremy-zucker.jpeg' },
+    { name: 'Jeremy Zucker', ft: 'Chelsea Cutler', img: '/room/music/jeremy-zucker.jpeg' },
   ],
   songs: [
     { title: 'Backburner', img: '/room/music/nicole.jpeg' },
@@ -1028,21 +1029,22 @@ const tbBinder = document.getElementById('tbBinder'), cardZoom = document.getEle
 // A page is either a string (typed out) or a { chart } / { binder } panel (shown at once).
 const pageLen = p => (typeof p === 'string' ? p.length : 0);
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-function chartCell(label, img, cls) {
-  const td = el('td'), row = el('div', 'song');
-  row.append(img ? Object.assign(el('img', cls), { src: img, alt: '' }) : el('span', cls, '♫'), el('span', '', label || ''));
+function chartCell(label, img, cls, ft) {
+  const td = el('td'), row = el('div', 'song'), text = el('span', '', label || '');
+  if (ft) text.append(el('small', 'ft', `ft. ${ft}`));
+  row.append(img ? Object.assign(el('img', cls), { src: img, alt: '' }) : el('span', cls, '♫'), text);
   td.append(row);
   return td;
 }
 function renderChart() {
   const head = el('thead'), hr = el('tr');
-  for (const h of ['#', 'Artists', 'Songs']) hr.append(el('th', h === '#' ? 'rank' : '', h));
+  for (const h of ['#', 'Song', 'Artist']) hr.append(el('th', h === '#' ? 'rank' : '', h));
   head.append(hr);
   const body = el('tbody');
   for (let i = 0; i < 5; i++) {
     const a = ROTATION.artists[i] || {}, s = ROTATION.songs[i] || {}, tr = el('tr'), rank = el('td', 'rank');
     rank.append(el('span', '', i + 1));
-    tr.append(rank, chartCell(a.name, a.img, 'cover round'), chartCell(s.title, s.img, 'cover'));
+    tr.append(rank, chartCell(s.title, s.img, 'cover'), chartCell(a.name, a.img, 'cover round', a.ft));
     body.append(tr);
   }
   tbChart.replaceChildren(head, body);
