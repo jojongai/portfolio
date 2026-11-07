@@ -90,22 +90,25 @@
   .tb-chart .rank span { display: inline-grid; place-items: center; width: var(--rank); height: var(--rank); font-family: var(--display); font-size: 15px; background: var(--gold); border: 2px solid var(--ink); border-radius: 3px; }
   .tb-chart .song { display: flex; align-items: center; gap: 8px; }
   .tb-chart .cover { flex: none; width: var(--cover); height: var(--cover); object-fit: cover; border-radius: 3px; background: var(--ink); color: var(--gold); display: grid; place-items: center; font-size: 20px; box-sizing: border-box; }
-  /* Binder: the dialog box becomes the cover and opens as a centered pop-up. */
-  .stage:has(.is-binder) { z-index: 3; }
-  .app:has(.is-binder) .dock { visibility: hidden; }
+  /* Modal panels (binder, quest log): the dialog box opens as a centered pop-up over a backdrop. */
+  .stage:has(.is-modal) { z-index: 3; }
+  .app:has(.is-modal) .dock { visibility: hidden; }
+  .textbox.is-modal { top: 50%; bottom: auto; transform: translate(-50%, calc(-50% + 8px)); cursor: default; }
+  .stage:has(.is-modal) .tb-backdrop { display: block; }
+  .is-modal .tb-foot { position: absolute; top: 9px; right: 14px; margin: 0; min-height: 0; }
+  .is-modal .tb-more { cursor: pointer; }
+  /* Binder: the dialog box becomes the cover. */
   .textbox.is-binder {
     --edge: 12px; --pad: 8px; --gap: 8px; --spine: 28px;
-    top: 50%; bottom: auto; transform: translate(-50%, calc(-50% + 8px)); width: fit-content; max-width: none; cursor: default;
+    width: fit-content; max-width: none;
     padding: 28px var(--edge) 14px;
     background: linear-gradient(90deg, #8f241d 0, #c23a30 34px); border-radius: 10px;
     box-shadow: 0 6px 0 var(--ink);
   }
   .tb-backdrop { display: none; position: fixed; inset: 0; z-index: 2; background: #1e2233b8; cursor: pointer; }
-  .stage:has(.is-binder) .tb-backdrop { display: block; }
   .textbox.is-binder::before { content: ''; position: absolute; inset: 4px; border: 2px dashed #ffffff59; border-radius: 6px; pointer-events: none; }
   .is-binder .tb-name { background: var(--gold); color: var(--ink); }
-  .is-binder .tb-foot { position: absolute; top: 9px; right: 14px; margin: 0; min-height: 0; }
-  .is-binder .tb-more { color: var(--paper); cursor: pointer; }
+  .is-binder .tb-more { color: var(--paper); }
   .tb-binder {
     --card-w: min(190px, calc((100dvh - 124px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) / 3 * 63 / 88), calc((100vw - 2 * var(--edge) - 2 * var(--pad) - 2 * var(--gap) - var(--spine) - 18px) / 3));
     position: relative; display: flex; background: #23273a; border: 2px solid var(--ink); border-radius: 4px; cursor: default;
@@ -146,6 +149,70 @@
   .card-zoom img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .card-zoom figcaption { max-width: 360px; text-align: center; color: var(--paper); font-size: 17px; line-height: 1.3; }
   .card-zoom figcaption b { display: block; font-family: var(--display); font-weight: 400; font-size: 14px; color: var(--gold); }
+  /* Quest log: the dialog box becomes a beige monitor bezel around a dark CRT screen. */
+  .textbox.is-quests {
+    width: min(880px, calc(100% - 32px)); height: min(580px, calc(100dvh - 48px)); max-width: none;
+    display: flex; flex-direction: column; padding: 30px 14px 14px;
+    background: #d8d0b8; border-radius: 12px; box-shadow: inset 0 -5px 0 #b9b096, 0 6px 0 var(--ink);
+  }
+  .is-quests .tb-name { background: var(--frame); }
+  .is-quests .tb-more { color: var(--ink); }
+  .tb-quests {
+    --screen: #161a2b; --line: #2e3550; --text: #e7ecdf; --dim: #9aa3bd; --ok: #7ee08f;
+    position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(230px, 34%) 1fr;
+    background: var(--screen); color: var(--text); border: 3px solid var(--ink); border-radius: 8px; overflow: hidden;
+    box-shadow: inset 0 0 40px #000a;
+  }
+  /* Faint scanlines over the whole screen. */
+  .tb-quests::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(#ffffff06 0 1px, transparent 1px 3px); }
+  .q-side { display: flex; flex-direction: column; min-height: 0; border-right: 2px solid var(--line); }
+  .q-player { padding: 12px 14px 10px; border-bottom: 2px solid var(--line); }
+  .q-player b { display: block; font-family: var(--display); font-weight: 400; font-size: 15px; color: var(--gold); }
+  .q-player span { display: block; font-size: 14px; line-height: 1.3; color: var(--dim); }
+  .q-list { flex: 1; overflow-y: auto; padding: 6px 0 10px; scrollbar-color: var(--line) transparent; }
+  .q-group { margin: 10px 14px 4px; font-family: var(--display); font-size: 11px; letter-spacing: 0.08em; color: var(--dim); }
+  .q-item {
+    display: grid; grid-template-columns: 14px 1fr; gap: 2px 6px; width: 100%; padding: 6px 14px 6px 10px; text-align: left;
+    background: none; border: 0; color: var(--text); font: inherit; cursor: pointer;
+  }
+  .q-item::before { content: ''; grid-row: span 2; align-self: center; font-family: var(--display); font-size: 12px; color: var(--gold); }
+  .q-item[aria-current="true"] { background: #ffffff12; }
+  .q-item[aria-current="true"]::before { content: '▸'; }
+  .q-item:hover { background: #ffffff0d; }
+  .q-item:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+  .q-item b { font-weight: 400; font-size: 17px; line-height: 1.2; }
+  .q-item small { font-size: 13px; color: var(--dim); }
+  .q-detail { overflow-y: auto; padding: 18px 22px 20px; scrollbar-color: var(--line) transparent; }
+  .q-back { display: none; }
+  .q-back:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  .q-status { display: inline-block; margin-bottom: 8px; padding: 2px 7px; font-family: var(--display); font-size: 10px; letter-spacing: 0.06em; color: var(--screen); background: var(--ok); border-radius: 2px; }
+  .q-status.side { background: var(--gold); }
+  .q-title { margin: 0; font-family: var(--display); font-weight: 400; font-size: 22px; line-height: 1.2; color: var(--gold); }
+  .q-org { margin: 4px 0 0; font-size: 18px; }
+  .q-meta { margin: 2px 0 0; font-size: 14px; color: var(--dim); }
+  .q-blurb { margin: 12px 0 0; font-size: 16px; line-height: 1.4; color: var(--dim); font-style: italic; }
+  .q-h { margin: 18px 0 8px; font-family: var(--display); font-weight: 400; font-size: 12px; letter-spacing: 0.08em; color: var(--dim); }
+  .q-objectives { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; }
+  .q-objectives li { position: relative; padding-left: 26px; font-size: 16px; line-height: 1.4; }
+  .q-objectives li::before { content: '✓'; position: absolute; left: 0; top: 1px; width: 16px; height: 16px; display: grid; place-items: center; font-size: 11px; color: var(--screen); background: var(--ok); border-radius: 2px; }
+  .q-loot { display: flex; flex-wrap: wrap; gap: 6px; }
+  .q-loot span { padding: 3px 8px; font-size: 14px; color: var(--text); background: #ffffff10; border: 1px solid var(--line); border-radius: 3px; }
+  .q-loot span::before { content: '+'; color: var(--gold); margin-right: 3px; }
+  .q-link { display: inline-block; margin-top: 16px; font-size: 12px; }
+  @media (max-height: 500px) { .q-player span { display: none; } .q-player { padding-bottom: 8px; } }
+  /* Phones: one pane at a time. Picking a quest slides to its details; Back returns to the list. */
+  @media (max-width: 640px) {
+    .textbox.is-quests { padding: 28px 8px 8px; height: calc(100dvh - 40px); }
+    .tb-quests { grid-template-columns: 1fr; }
+    .q-side { border-right: 0; }
+    .tb-quests.show-detail .q-side, .tb-quests:not(.show-detail) .q-detail { display: none; }
+    .q-item[aria-current="true"] { background: none; }
+    .q-item[aria-current="true"]::before { content: ''; }
+    .q-item::before { content: '▸' !important; color: var(--dim); }
+    .q-detail { padding: 12px 16px 18px; }
+    .q-back { display: block; margin-bottom: 12px; padding: 0; background: none; border: 0; font-family: var(--display); font-size: 12px; color: var(--gold); cursor: pointer; }
+    .q-title { font-size: 19px; }
+  }
   /* Short screens keep the compact chart so all five rows fit. */
   @media (max-height: 620px) { .tb-chart { --cover: 28px; --rank: 22px; font-size: 15px; } .tb-chart td { padding-top: 2px; padding-bottom: 2px; } }
   .tb-chart .cover.round { border-radius: 50%; }
@@ -209,6 +276,7 @@
       <p class="tb-text" id="tbText"></p>
       <table class="tb-chart" id="tbChart" hidden></table>
       <div class="tb-binder" id="tbBinder" hidden></div>
+      <div class="tb-quests" id="tbQuests" hidden></div>
       <div class="tb-foot"><a class="pbtn tb-link" id="tbLink" href="#" target="_blank" rel="noopener" hidden>♫ Open my Spotify</a><span class="tb-more" id="tbMore"></span></div>
     </div>
   </main>
@@ -234,10 +302,9 @@ const LINKS = {
 };
 
 const CONTENT = {
-  pc: { name: 'PC setup', kw: ['work','job','resonate','missingwealth','startup','build','project','ai','company','resume','résumé','cv','experience','background','career'], pages: [
-    "This is where I build. I run Resonate, an AI voice and text agent platform for dental offices. The agents answer calls, book appointments and send the follow-up texts.",
-    "I also work on MissingWealth, a Toronto startup that helps estate law firms find and verify a person's assets.",
-    "Most of my work sits where product, data and strategy meet. Before software I worked in real estate development, Ontario financial regulation (FSRA and RIBO) and corporate tax planning." ] },
+  pc: { name: 'PC setup', kw: ['work','job','opener','rbc','toyota','missingwealth','startup','build','project','ai','company','resume','résumé','cv','experience','background','career'], pages: [
+    "My quest log: every job I've taken on, plus the side quests I build for fun. Pick one to see what I did.",
+    { quests: true } ] },
   music: { name: 'Keys and guitar', kw: ['guitar','piano','keyboard','play','instrument','instruments'], pages: [
     "A keyboard on its stand, and a guitar in the corner.",
     "[Add what you play, how long you've played and a song you're learning.]" ] },
@@ -286,6 +353,95 @@ const BINDER = [
   { name: 'Gengar EX (Full Art)', img: '/room/cards/gengar.jpg', holo: true, note: '' },
   { name: 'Gengar & Mimikyu GX (Tag Team)', img: '/room/cards/gengartag1.jpg', holo: true, note: '' },
   { name: 'Gengar & Mimikyu GX (Tag Team Full Art)', img: '/room/cards/gengartag2.jpg', holo: true, note: '' },
+];
+// PC quest log. Main quests are jobs, side quests are projects, newest first. link is optional (repo or demo URL).
+const PLAYER = { name: 'Jojo Ngai', cls: 'Management Engineering, University of Waterloo (2021 – 2026)' };
+const QUESTS = [
+  { type: 'main', title: 'Software Engineer', org: 'Opener', when: 'Sept 2025 – Dec 2025', where: 'Toronto, ON',
+    blurb: 'Client-facing features, data ingestion and backend development.',
+    log: [
+      'Built a TypeScript/React bulk-upload system for unlimited store ingestion, using BullMQ background jobs and Hasura GraphQL APIs, with a Google Places parsing pipeline that enriches CSV uploads and fully automates store onboarding.',
+      'Built an activity timeline that brings every client interaction (emails, shipping updates, stage changes and sales-agent notes) into one end-to-end view of each store.',
+      "Developed the handoff system that moves sales leads between agents and clients, including automated emails and the company's first client-facing CRM tools.",
+      'Redesigned user settings with OpenAI-written custom sales emails, configurable follow-up schedules on email queues, and stronger validation.',
+    ],
+    loot: ['TypeScript', 'React', 'Node.js', 'GraphQL', 'SQL', 'Hasura', 'BullMQ', 'Railway', 'Langfuse', 'Stytch'] },
+  { type: 'main', title: 'Machine Learning Engineer', org: 'MissingWealth', when: 'May 2025 – Aug 2025', where: 'Toronto, ON',
+    blurb: 'An email classification pipeline on Google Cloud.',
+    log: [
+      'Deployed a GCP ETL pipeline (Cloud Storage, Python and Vertex AI) that processed and cleaned 50k+ emails for automated triage.',
+      'Built a Gemini zero- and few-shot classifier that sorts emails into four outcomes (Record Found, No Record, More Action Required, Inconclusive) with F1 above 0.90.',
+      'Used confusion-matrix analysis and prompt refinement to make the model more robust.',
+      'Automated most of the email triage workflow, cutting manual review and making processing more consistent.',
+    ],
+    loot: ['Python', 'GCP', 'Vertex AI', 'Gemini', 'Pandas', 'scikit-learn', 'NumPy'] },
+  { type: 'main', title: 'Data Scientist', org: 'RBC', when: 'Jan 2025 – Apr 2025', where: 'Toronto, ON',
+    blurb: 'Conversational data analysis and classification models.',
+    log: [
+      "Designed and deployed a production ETL workflow (Python, internal APIs and Postgres) that ingests millions of utterances from RBC's virtual assistant.",
+      'Ran BERTopic with K-Means and HDBSCAN to find the topics behind unhandled bot queries and surface recurring failure patterns.',
+      'Automated topic summaries and data augmentation with GPT-3.5 to produce candidate intents and training phrases for retraining.',
+      'Containerized the pipelines and deployed them on Helios for scheduled, reproducible runs.',
+    ],
+    loot: ['Python', 'SQL', 'Postgres', 'BERTopic', 'scikit-learn', 'Docker', 'Postman'] },
+  { type: 'main', title: 'Data Analyst', org: 'RBC', when: 'May 2024 – Aug 2024', where: 'Toronto, ON',
+    blurb: 'Data analytics, reporting and optimization.',
+    log: [
+      'Automated financial and employee reporting with Python and scheduled scripts, removing all manual steps.',
+      'Built 50+ parameterized SQL views and Superset datasets for self-serve BI, cutting ad-hoc SQL requests and standardizing metrics across teams.',
+      'Wrote data validation checks (cross-table checks, anomaly rules and reconciliation) to keep 10k+ records accurate.',
+      'Optimized SQL queries and Superset charts so dashboards loaded faster.',
+    ],
+    loot: ['Python', 'Pandas', 'SQL', 'Superset'] },
+  { type: 'main', title: 'Data Governance Analyst', org: 'Toyota Canada', when: 'Sep 2023 – Dec 2023', where: 'Toronto, ON',
+    blurb: 'Data quality, dashboards and automation.',
+    log: [
+      'Delivered data quality and reporting insights by querying, cleaning and joining enterprise data across many SQL tables.',
+      'Improved the internal Python résumé parser with better text classification and customizable keyword weights for hiring managers. It was used to hire the next intern cohort.',
+      'Built a real-time weather dashboard in Power BI, fed by a Python ETL script pulling from a REST API into a SQL database.',
+    ],
+    loot: ['SQL', 'Python', 'Pandas', 'PyPDF2', 'Power BI', 'AWS', 'SAP HANA'] },
+  { type: 'side', title: 'Autofill Pro', when: 'Dec 2025',
+    blurb: 'A Chrome extension that fills in your personal and shipping info on almost any site.',
+    log: [
+      'Built a Manifest V3 extension that detects and fills form fields by reading HTML patterns, placeholders and surrounding context.',
+      'Structured it like a mini full-stack app, with separate modules for UI, storage and form-filling logic.',
+      'Handled dropdowns with exact, partial and fuzzy matching, firing the right events so sites register the choice.',
+      'Designed the UI with tabs, a Cmd/Ctrl+Shift+F shortcut, a right-click menu and green highlights on filled fields, all on local-only storage.',
+    ],
+    loot: ['JavaScript', 'HTML', 'CSS', 'Chrome Extension APIs'] },
+  { type: 'side', title: 'Portfolio', when: 'Dec 2025',
+    blurb: 'A Spotify-inspired portfolio website (the one before this room).',
+    log: [
+      'Built a portfolio site in React and Node.js, hosted on Vercel.',
+      'Designed the interface around Spotify, with my experience laid out as playlists.',
+      'Added an audio player so visitors can play the songs tied to each chapter.',
+    ],
+    loot: ['React', 'Node.js', 'Vercel'] },
+  { type: 'side', title: 'TradeWatt', when: 'May 2025 – Aug 2025',
+    blurb: 'Energy market analysis and price prediction with machine learning.',
+    log: [
+      'Built an automated ETL pipeline that loads real-time and historical energy market data into MongoDB.',
+      'Developed the full ML workflow, from extraction and preprocessing to feature engineering and training.',
+      'Compared neural networks, regression and decision trees, tuning hyperparameters to improve forecasts.',
+    ],
+    loot: ['Python', 'scikit-learn', 'Pandas', 'NumPy', 'MongoDB', 'Neural networks'] },
+  { type: 'side', title: 'SeekSwift', when: 'Jan 2025 – Apr 2025',
+    blurb: 'A search engine for large compressed document collections.',
+    log: [
+      'Built a Python search engine with an inverted index and BM25 ranking.',
+      'Implemented the full retrieval pipeline: tokenization, lexicon generation, document ID mapping and query-time ranking.',
+      'Added query-aware summaries that pick the most relevant sentences to preview each result.',
+    ],
+    loot: ['Python', 'Information retrieval', 'BM25', 'CLI'] },
+  { type: 'side', title: 'MindfulMeals', when: 'Jan 2024 – Apr 2024',
+    blurb: 'A full-stack recipe app with dietary filtering and recipe discovery.',
+    log: [
+      'Built a recipe manager with Firebase authentication, user profiles and personalized dietary filters.',
+      'Added real-time search, an API-powered recipe finder, a grocery cart, saved collections and ratings.',
+      'Combined Firebase and SQL for secure storage, fast queries and sync across devices.',
+    ],
+    loot: ['React', 'Node.js', 'JavaScript', 'Python', 'Firebase', 'SQL'] },
 ];
 /* -------------------------------- */
 
@@ -1025,8 +1181,8 @@ function update(dt) {
 const tb = document.getElementById('textbox'), tbName = document.getElementById('tbName'), tbText = document.getElementById('tbText'), tbMore = document.getElementById('tbMore');
 const dialog = { open: false, pages: [], page: 0, n: 0 };
 const tbLink = document.getElementById('tbLink'), tbChart = document.getElementById('tbChart');
-const tbBinder = document.getElementById('tbBinder'), cardZoom = document.getElementById('cardZoom');
-// A page is either a string (typed out) or a { chart } / { binder } panel (shown at once).
+const tbBinder = document.getElementById('tbBinder'), cardZoom = document.getElementById('cardZoom'), tbQuests = document.getElementById('tbQuests');
+// A page is either a string (typed out) or a { chart } / { binder } / { quests } panel (shown at once).
 const pageLen = p => (typeof p === 'string' ? p.length : 0);
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function chartCell(label, img, cls, ft) {
@@ -1064,6 +1220,49 @@ function renderBinder() {
   }));
   tbBinder.replaceChildren(rings, pockets);
 }
+// Quest log: a list of quests on the left, the selected quest's details on the right (one pane at a time on phones).
+let questSel = 0;
+function renderQuests() {
+  const side = el('div', 'q-side'), player = el('div', 'q-player'), list = el('div', 'q-list'), detail = el('div', 'q-detail');
+  player.append(el('b', '', PLAYER.name), el('span', '', PLAYER.cls));
+  const groups = [['main', `Main quests · ${QUESTS.filter(q => q.type === 'main').length}`], ['side', `Side quests · ${QUESTS.filter(q => q.type === 'side').length}`]];
+  for (const [type, label] of groups) {
+    list.append(el('p', 'q-group', label));
+    QUESTS.forEach((q, i) => {
+      if (q.type !== type) return;
+      const b = el('button', 'q-item');
+      b.type = 'button'; b.dataset.i = i; b.setAttribute('aria-current', String(i === questSel));
+      b.append(el('b', '', q.title), el('small', '', q.org ? `${q.org} · ${q.when}` : q.when));
+      b.addEventListener('click', () => { questSel = i; showQuest(true); });
+      list.append(b);
+    });
+  }
+  side.append(player, list);
+  tbQuests.replaceChildren(side, detail);
+  showQuest(false);
+}
+function showQuest(picked) {
+  const q = QUESTS[questSel], detail = tbQuests.querySelector('.q-detail');
+  tbQuests.querySelectorAll('.q-item').forEach(b => b.setAttribute('aria-current', String(+b.dataset.i === questSel)));
+  const back = el('button', 'q-back', '◂ All quests');
+  back.type = 'button';
+  back.addEventListener('click', () => { tbQuests.classList.remove('show-detail'); tbQuests.querySelector('[aria-current="true"]').focus(); });
+  const kids = [back, el('span', 'q-status' + (q.type === 'side' ? ' side' : ''), q.type === 'side' ? '★ Side quest' : '✓ Quest complete'), el('h3', 'q-title', q.title)];
+  if (q.org) kids.push(el('p', 'q-org', q.org));
+  kids.push(el('p', 'q-meta', [q.when, q.where].filter(Boolean).join(' · ')));
+  if (q.blurb) kids.push(el('p', 'q-blurb', q.blurb));
+  const log = el('ul', 'q-objectives');
+  log.append(...q.log.map(t => el('li', '', t)));
+  const loot = el('div', 'q-loot');
+  loot.append(...q.loot.map(t => el('span', '', t)));
+  kids.push(el('h4', 'q-h', 'Objectives'), log, el('h4', 'q-h', 'Skills earned'), loot);
+  if (q.link) kids.push(Object.assign(el('a', 'pbtn q-link', 'Open project ↗'), { href: q.link, target: '_blank', rel: 'noopener' }));
+  detail.replaceChildren(...kids);
+  detail.scrollTop = 0;
+  tbQuests.classList.toggle('show-detail', picked);
+  if (picked && matchMedia('(max-width: 640px)').matches) back.focus();
+}
+tbQuests.addEventListener('click', e => e.stopPropagation());
 // Clicks inside the binder pick a card; they shouldn't also turn the dialog page.
 tbBinder.addEventListener('click', e => e.stopPropagation());
 let zoomFrom = null;
@@ -1087,7 +1286,7 @@ tbLink.addEventListener('click', e => {
   e.stopPropagation();
 });
 function openItem(key) { const c = CONTENT[key]; if (c) { flashKey = key; flashT = 1.5; openDialog(c.name, c.pages, c.link); } }
-function closeDialog() { dialog.open = false; tb.hidden = true; tb.classList.remove('is-binder'); }
+function closeDialog() { dialog.open = false; tb.hidden = true; tb.classList.remove('is-binder', 'is-quests', 'is-modal'); }
 function advance() {
   const full = pageLen(dialog.pages[dialog.page]);
   if (dialog.n < full) { dialog.n = full; drawText(); return; }
@@ -1095,16 +1294,18 @@ function advance() {
 }
 function drawText() {
   const t = dialog.pages[dialog.page], isText = typeof t === 'string';
-  tbText.hidden = !isText; tbChart.hidden = !t.chart; tbBinder.hidden = !t.binder;
+  tbText.hidden = !isText; tbChart.hidden = !t.chart; tbBinder.hidden = !t.binder; tbQuests.hidden = !t.quests;
   tb.classList.toggle('is-binder', !!t.binder); tb.classList.toggle('is-chart', !!t.chart);
+  tb.classList.toggle('is-quests', !!t.quests); tb.classList.toggle('is-modal', !!(t.binder || t.quests));
   if (t.chart) renderChart();
   else if (t.binder) renderBinder();
+  else if (t.quests) renderQuests();
   else tbText.textContent = t.slice(0, Math.floor(dialog.n));
   tbMore.textContent = dialog.n >= pageLen(t) ? (dialog.page < dialog.pages.length - 1 ? 'Next ▸' : 'Close ✕') : '';
 }
 tb.addEventListener('click', e => {
-  // The binder cover isn't a button: it only closes from its Close label or the backdrop.
-  if (tb.classList.contains('is-binder') && !e.target.closest('.tb-more')) return;
+  // Modal panels aren't buttons: they only close from their Close label or the backdrop.
+  if (tb.classList.contains('is-modal') && !e.target.closest('.tb-more')) return;
   advance();
 });
 document.getElementById('tbBackdrop').addEventListener('click', closeDialog);
