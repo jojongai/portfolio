@@ -3,6 +3,10 @@
     "framework": "create-react-app",
     "rewrites": [
         {
+            "source": "/room",
+            "destination": "/room/index.html"
+        },
+        {
             "source": "/(.*)",
             "destination": "/index.html"
         }
