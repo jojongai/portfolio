@@ -7,12 +7,12 @@
 <meta name="description" content="Jojo Ngai's portfolio: a pixel-art room to walk around and learn about my work, background and interests.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Silkscreen:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Silkscreen:wght@400;700&family=VT323&display=swap">
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 </head>
 <body>
 <style>
-  /* Layout: one-screen game. HUD pinned top, pixel room canvas centered in the stage, RPG text box floats over the stage bottom, chat bar below. */
+  /* Layout: one-screen game. HUD pinned top, pixel room canvas centered in the stage, RPG text box floats over the stage bottom, hint below. */
   :root {
     --sky: #8fd3f4;
     --ink: #1e2233;
@@ -23,6 +23,8 @@
     --gold: #ffd23f;
     --display: 'Silkscreen', 'Courier New', monospace;
     --body: 'Pixelify Sans', 'Trebuchet MS', system-ui, sans-serif;
+    /* Numbers: the two pixel fonts draw 5 almost like S at small sizes, so digits use VT323. */
+    --num: 'VT323', 'Courier New', monospace;
     color-scheme: light;
   }
   [hidden] { display: none !important; }
@@ -52,7 +54,7 @@
     padding: 6px 10px; box-shadow: 0 4px 0 var(--ink); cursor: pointer; display: inline-block;
   }
   .pbtn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
-  .pbtn:focus-visible, .chat input:focus-visible, .chat button:focus-visible, canvas:focus-visible, .textbox:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .pbtn:focus-visible, canvas:focus-visible, .textbox:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
   .clock { font-family: var(--display); text-align: right; line-height: 1.25; color: var(--ink); background: var(--paper); border: 3px solid var(--ink); border-radius: 4px; padding: 4px 10px; box-shadow: 0 4px 0 var(--ink); }
   .clock .label { font-size: 11px; letter-spacing: 0.06em; color: var(--muted); display: block; }
   .clock #clock { font-size: 18px; font-variant-numeric: tabular-nums; }
@@ -68,7 +70,7 @@
   .prompt kbd { font-family: var(--display); background: var(--ink); color: var(--paper); padding: 0 4px; border-radius: 2px; margin-right: 4px; }
 
   .textbox {
-    position: fixed; z-index: 3; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+    position: fixed; z-index: 3; left: 50%; bottom: calc(52px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
     width: min(600px, calc(100% - 32px)); box-sizing: border-box; cursor: pointer;
     background: var(--paper); border: 4px solid var(--ink); border-radius: 8px;
     box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 6px var(--frame), 0 5px 0 var(--ink);
@@ -149,73 +151,143 @@
   .card-zoom img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .card-zoom figcaption { max-width: 360px; text-align: center; color: var(--paper); font-size: 17px; line-height: 1.3; }
   .card-zoom figcaption b { display: block; font-family: var(--display); font-weight: 400; font-size: 14px; color: var(--gold); }
-  /* Quest log: the dialog box becomes a beige monitor bezel around a dark CRT screen. */
+  /* Level map: the dialog box becomes a thick pixel frame around the overworld. */
   .textbox.is-quests {
-    width: min(880px, calc(100% - 32px)); height: min(580px, calc(100dvh - 48px)); max-width: none;
-    display: flex; flex-direction: column; padding: 30px 14px 14px;
-    background: #d8d0b8; border-radius: 12px; box-shadow: inset 0 -5px 0 #b9b096, 0 6px 0 var(--ink);
+    width: min(900px, calc(100% - 32px)); height: min(600px, calc(100dvh - 48px)); max-width: none;
+    display: flex; flex-direction: column; padding: 6px;
+    background: var(--ink); border-color: var(--ink); border-radius: 10px; box-shadow: 0 6px 0 #0b0d18;
   }
-  .is-quests .tb-name { background: var(--frame); }
-  .is-quests .tb-more { color: var(--ink); }
-  .tb-quests {
-    --screen: #161a2b; --line: #2e3550; --text: #e7ecdf; --dim: #9aa3bd; --ok: #7ee08f;
-    position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(230px, 34%) 1fr;
-    background: var(--screen); color: var(--text); border: 3px solid var(--ink); border-radius: 8px; overflow: hidden;
-    box-shadow: inset 0 0 40px #000a;
+  /* Music stand: a tab per piece over a sheet of staff paper holding that piece's MuseScore embed. */
+  .textbox.is-stand { width: min(780px, calc(100% - 32px)); max-width: none; padding: 30px 16px 16px; }
+  .tb-stand { display: grid; gap: 10px; cursor: default; }
+  .st-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .st-inst { justify-self: start; margin-bottom: 2px; padding: 0 5px; font-family: var(--display); font-size: 9px; letter-spacing: 0.06em; color: var(--paper); background: var(--ink); border-radius: 2px; }
+  /* Chord sheet: song title and capo up top, then each section's chords as chips, in song order. */
+  .st-sheet.is-chart { overflow-y: auto; padding: 14px 18px 18px; box-sizing: border-box; background: #fff; scrollbar-color: #d6d2c2 transparent; }
+  .st-chart-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 3px solid var(--ink); }
+  .st-chart-head b { font-family: var(--display); font-weight: 400; font-size: 18px; }
+  .st-chart-head span { font-size: 14px; color: var(--muted); }
+  .st-sections { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px 22px; }
+  .st-sec { display: grid; align-content: start; gap: 4px; }
+  .st-sec h4 { margin: 0 0 2px; font-family: var(--display); font-weight: 400; font-size: 11px; letter-spacing: 0.06em; color: var(--accent); }
+  .st-line { display: flex; flex-wrap: wrap; gap: 4px; }
+  .st-chord { min-width: 34px; padding: 1px 6px; box-sizing: border-box; text-align: center; font-size: 15px; background: var(--paper); border: 2px solid var(--ink); border-radius: 3px; }
+  .st-sec small { font-size: 12px; color: var(--muted); }
+  .st-tab {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 10px; text-align: left; font: inherit; color: var(--ink); cursor: pointer;
+    background: var(--paper); border: 3px solid var(--ink); border-radius: 4px; box-shadow: 0 3px 0 var(--ink);
   }
-  /* Faint scanlines over the whole screen. */
-  .tb-quests::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(#ffffff06 0 1px, transparent 1px 3px); }
-  .q-side { display: flex; flex-direction: column; min-height: 0; border-right: 2px solid var(--line); }
-  .q-player { padding: 12px 14px 10px; border-bottom: 2px solid var(--line); }
-  .q-player b { display: block; font-family: var(--display); font-weight: 400; font-size: 15px; color: var(--gold); }
-  .q-player span { display: block; font-size: 14px; line-height: 1.3; color: var(--dim); }
-  .q-list { flex: 1; overflow-y: auto; padding: 6px 0 10px; scrollbar-color: var(--line) transparent; }
-  .q-group { margin: 10px 14px 4px; font-family: var(--display); font-size: 11px; letter-spacing: 0.08em; color: var(--dim); }
-  .q-item {
-    display: grid; grid-template-columns: 14px 1fr; gap: 2px 6px; width: 100%; padding: 6px 14px 6px 10px; text-align: left;
-    background: none; border: 0; color: var(--text); font: inherit; cursor: pointer;
+  .st-tab b { font-weight: 400; font-size: 16px; line-height: 1.2; }
+  .st-tab small { font-size: 12px; color: var(--muted); }
+  /* Practice progress: a 10-segment pixel bar pinned to the bottom of each tab so they line up. */
+  .st-prog { align-self: stretch; margin-top: auto; padding-top: 6px; display: flex; align-items: center; gap: 6px; font-family: var(--num); font-size: 15px; line-height: 1; }
+  .st-bar { position: relative; flex: 1; height: 10px; background: #fff; border: 2px solid var(--ink); border-radius: 2px; overflow: hidden; }
+  .st-bar i { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
+  .st-bar::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), var(--ink) calc(10% - 2px) 10%); }
+  .st-tab:hover { background: #fff; }
+  .st-tab[aria-pressed="true"] { background: var(--gold); transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+  .st-tab:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .st-sheet {
+    height: min(394px, calc(100dvh - 300px)); min-height: 220px; border: 3px solid var(--ink); border-radius: 4px; overflow: hidden;
+    background: repeating-linear-gradient(#fff 0 14px, #d6d2c2 14px 15px); /* staff lines while the score loads */
   }
-  .q-item::before { content: ''; grid-row: span 2; align-self: center; font-family: var(--display); font-size: 12px; color: var(--gold); }
-  .q-item[aria-current="true"] { background: #ffffff12; }
-  .q-item[aria-current="true"]::before { content: '▸'; }
-  .q-item:hover { background: #ffffff0d; }
-  .q-item:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
-  .q-item b { font-weight: 400; font-size: 17px; line-height: 1.2; }
-  .q-item small { font-size: 13px; color: var(--dim); }
-  .q-detail { overflow-y: auto; padding: 18px 22px 20px; scrollbar-color: var(--line) transparent; }
-  .q-back { display: none; }
-  .q-back:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-  .q-status { display: inline-block; margin-bottom: 8px; padding: 2px 7px; font-family: var(--display); font-size: 10px; letter-spacing: 0.06em; color: var(--screen); background: var(--ok); border-radius: 2px; }
-  .q-status.side { background: var(--gold); }
-  .q-title { margin: 0; font-family: var(--display); font-weight: 400; font-size: 22px; line-height: 1.2; color: var(--gold); }
-  .q-org { margin: 4px 0 0; font-size: 18px; }
-  .q-meta { margin: 2px 0 0; font-size: 14px; color: var(--dim); }
-  .q-blurb { margin: 12px 0 0; font-size: 16px; line-height: 1.4; color: var(--dim); font-style: italic; }
-  .q-h { margin: 18px 0 8px; font-family: var(--display); font-weight: 400; font-size: 12px; letter-spacing: 0.08em; color: var(--dim); }
-  .q-objectives { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; }
-  .q-objectives li { position: relative; padding-left: 26px; font-size: 16px; line-height: 1.4; }
-  .q-objectives li::before { content: '✓'; position: absolute; left: 0; top: 1px; width: 16px; height: 16px; display: grid; place-items: center; font-size: 11px; color: var(--screen); background: var(--ok); border-radius: 2px; }
-  .q-loot { display: flex; flex-wrap: wrap; gap: 6px; }
-  .q-loot span { padding: 3px 8px; font-size: 14px; color: var(--text); background: #ffffff10; border: 1px solid var(--line); border-radius: 3px; }
-  .q-loot span::before { content: '+'; color: var(--gold); margin-right: 3px; }
-  .q-link { display: inline-block; margin-top: 16px; font-size: 12px; }
-  @media (max-height: 500px) { .q-player span { display: none; } .q-player { padding-bottom: 8px; } }
-  /* Phones: one pane at a time. Picking a quest slides to its details; Back returns to the list. */
+  .st-sheet iframe { display: block; width: 100%; height: 100%; border: 0; background: transparent; }
+  .st-credit { margin: 0; font-size: 13px; color: var(--muted); }
+  .st-credit a { color: var(--frame); }
   @media (max-width: 640px) {
-    .textbox.is-quests { padding: 28px 8px 8px; height: calc(100dvh - 40px); }
-    .tb-quests { grid-template-columns: 1fr; }
-    .q-side { border-right: 0; }
-    .tb-quests.show-detail .q-side, .tb-quests:not(.show-detail) .q-detail { display: none; }
-    .q-item[aria-current="true"] { background: none; }
-    .q-item[aria-current="true"]::before { content: ''; }
-    .q-item::before { content: '▸' !important; color: var(--dim); }
-    .q-detail { padding: 12px 16px 18px; }
-    .q-back { display: block; margin-bottom: 12px; padding: 0; background: none; border: 0; font-family: var(--display); font-size: 12px; color: var(--gold); cursor: pointer; }
-    .q-title { font-size: 19px; }
+    .textbox.is-stand { padding: 28px 8px 10px; }
+    .st-tabs { grid-template-columns: 1fr; gap: 6px; }
+    .st-tab { flex-direction: row; align-items: center; gap: 8px; padding: 6px 10px; box-shadow: 0 2px 0 var(--ink); }
+    .st-tab b { flex: 1; font-size: 15px; }
+    .st-tab small { display: none; }
+    .st-prog { flex: none; align-self: center; width: 96px; margin-top: 0; padding-top: 0; }
+  }
+  .is-quests .tb-name { z-index: 2; background: var(--frame); }
+  .is-quests .tb-foot { z-index: 2; top: 16px; right: 18px; }
+  .is-quests .tb-more { padding: 3px 7px; color: var(--ink); background: var(--paper); border: 2px solid var(--ink); border-radius: 3px; }
+  .tb-quests {
+    --grass: #5cae55; --road: #e2c48a; --road-edge: #8a6a3a; --plaque: #1e2233e8;
+    position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; border-radius: 6px; overflow: hidden; color: var(--ink);
+  }
+  /* Overworld: grass with a dirt road winding through every level, oldest first, ending where Jojo is now. */
+  .lv-map {
+    position: relative; flex: 1; min-height: 0; overflow-y: auto; scrollbar-color: #3f8a3b transparent;
+    background: var(--grass) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' shape-rendering='crispEdges'%3E%3Cg fill='%234f9d49'%3E%3Crect x='4' y='6' width='2' height='2'/%3E%3Crect x='22' y='14' width='2' height='2'/%3E%3Crect x='12' y='28' width='2' height='2'/%3E%3Crect x='30' y='30' width='2' height='2'/%3E%3C/g%3E%3Cg fill='%236dc366'%3E%3Crect x='16' y='4' width='2' height='2'/%3E%3Crect x='2' y='20' width='2' height='2'/%3E%3Crect x='26' y='24' width='2' height='2'/%3E%3C/g%3E%3C/svg%3E");
+    box-shadow: inset 0 0 0 4px #4a9845, inset 0 0 60px #2d6b2a66;
+  }
+  .lv-world { position: relative; }
+  .lv-trail { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+  .lv-trail path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+  .lv-trail .edge { stroke: var(--road-edge); stroke-width: 26; }
+  .lv-trail .road { stroke: var(--road); stroke-width: 18; }
+  .lv-trail .ruts { stroke: #c9a66b; stroke-width: 3; stroke-dasharray: 3 11; }
+  .lv-deco, .lv-sign, .lv-hero { position: absolute; pointer-events: none; transform: translate(-50%, -100%); }
+  .lv-deco svg, .lv-hero svg { display: block; image-rendering: pixelated; }
+  .lv-sign { transform: translate(-50%, 0); display: grid; justify-items: center; }
+  .lv-sign span { padding: 1px 6px 0; font-family: var(--num); font-size: 16px; line-height: 1; color: var(--paper); background: #9b6a33; border: 2px solid var(--ink); border-radius: 2px; box-shadow: inset 0 -2px 0 #7a5126; }
+  .lv-sign::after { content: ''; width: 4px; height: 10px; background: #6b4520; border: 2px solid var(--ink); border-top: 0; }
+  .lv-hero { z-index: 2; animation: lv-bob 0.9s steps(2) infinite; }
+  @keyframes lv-bob { 50% { transform: translate(-50%, calc(-100% - 3px)); } }
+  @media (prefers-reduced-motion: reduce) { .lv-hero { animation: none; } }
+  .lv-node {
+    position: absolute; z-index: 1; transform: translate(-50%, -19px); width: 140px; display: grid; justify-items: center; gap: 7px;
+    padding: 0; background: none; border: 0; font: inherit; cursor: pointer;
+  }
+  .lv-pin {
+    position: relative; width: 38px; height: 38px; display: grid; place-items: center; box-sizing: border-box;
+    font-family: var(--num); font-size: 21px; line-height: 1; color: #fff; background: var(--accent);
+    border: 3px solid var(--ink); border-radius: 50%; box-shadow: inset 0 -5px 0 #a8322a, 0 4px 0 #0005;
+  }
+  .lv-node.now .lv-pin { background: var(--gold); color: var(--ink); box-shadow: inset 0 -5px 0 #d9a514, 0 4px 0 #0005, 0 0 0 6px #ffd23f55; }
+  /* Projects are stars: an SVG star behind the number. */
+  .lv-node.side .lv-pin { background: none; border: 0; box-shadow: none; color: var(--ink); }
+  .lv-pin svg { position: absolute; inset: -5px; width: calc(100% + 10px); height: calc(100% + 10px); filter: drop-shadow(0 4px 0 #0005); }
+  .lv-pin span { position: relative; }
+  .lv-node.side .lv-pin span { top: 2px; font-size: 18px; }
+  .lv-node[aria-current="true"] .lv-pin { outline: 3px solid #fff; outline-offset: 4px; }
+  .lv-node.side[aria-current="true"] .lv-pin { outline-offset: 6px; border-radius: 50%; }
+  .lv-node:hover .lv-pin { filter: brightness(1.1); }
+  .lv-node:focus-visible { outline: none; }
+  .lv-node:focus-visible .lv-pin { outline: 3px solid var(--gold); outline-offset: 4px; }
+  .lv-label { display: grid; gap: 1px; padding: 3px 8px 4px; text-align: center; line-height: 1.15; color: #fff; background: var(--plaque); border-radius: 3px; }
+  .lv-label b { font-weight: 400; font-size: 13px; }
+  .lv-label small { font-family: var(--num); font-size: 15px; line-height: 1; color: #c9d0e4; }
+  .lv-node[aria-current="true"] .lv-label { background: var(--paper); color: var(--ink); box-shadow: 0 0 0 2px var(--ink); }
+  .lv-node[aria-current="true"] .lv-label small { color: var(--muted); }
+  /* Level card: parchment, like the room's dialog box. */
+  .lv-card { position: relative; z-index: 1; display: grid; gap: 3px; padding: 12px 18px 14px; background: var(--paper); border-top: 4px solid var(--ink); }
+  .lv-card .q-status { justify-self: start; }
+  .lv-legend { position: absolute; top: 12px; right: 16px; display: flex; gap: 12px; font-family: var(--display); font-size: 10px; color: var(--muted); }
+  .lv-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px; background: var(--accent); border: 2px solid var(--ink); border-radius: 50%; }
+  .lv-legend .side i { background: var(--gold); border-radius: 0; clip-path: polygon(50% 0, 63% 35%, 100% 38%, 71% 60%, 81% 100%, 50% 78%, 19% 100%, 29% 60%, 0 38%, 37% 35%); border: 0; width: 13px; height: 13px; }
+  .q-status { display: inline-block; margin-bottom: 2px; padding: 1px 7px 0; font-family: var(--num); font-size: 16px; line-height: 1.1; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink); background: #7ee08f; border: 2px solid var(--ink); border-radius: 3px; }
+  .q-status.side { background: var(--gold); }
+  .q-status.active { background: var(--sky); }
+  .q-title { margin: 0; font-family: var(--display); font-weight: 400; font-size: 18px; line-height: 1.2; color: var(--ink); }
+  .q-meta { margin: 0; font-size: 14px; color: var(--muted); }
+  .q-meta b { font-weight: 400; color: var(--ink); }
+  .q-meta .q-when { font-family: var(--num); font-size: 18px; line-height: 1; }
+  .q-blurb { margin: 2px 0 0; font-size: 15px; line-height: 1.4; color: var(--ink); }
+  .q-link { justify-self: start; margin-top: 6px; font-size: 11px; padding: 4px 8px; box-shadow: 0 3px 0 var(--ink); }
+  @media (max-width: 640px) {
+    .textbox.is-quests { height: calc(100dvh - 40px); }
+    .lv-legend { display: none; }
+    .lv-node { width: 124px; }
+    .q-title { font-size: 16px; }
   }
   /* Short screens keep the compact chart so all five rows fit. */
   @media (max-height: 620px) { .tb-chart { --cover: 28px; --rank: 22px; font-size: 15px; } .tb-chart td { padding-top: 2px; padding-bottom: 2px; } }
   .tb-chart .cover.round { border-radius: 50%; }
+  .tb-chart .play {
+    flex: none; width: var(--rank); height: var(--rank); padding: 0; display: grid; place-items: center;
+    font-family: var(--display); font-size: 11px; line-height: 1; color: var(--paper); background: var(--ink);
+    border: 2px solid var(--ink); border-radius: 50%; cursor: pointer;
+  }
+  .tb-chart .play:hover { background: var(--accent); }
+  .tb-chart .play-slot { flex: none; width: var(--rank); }
+  .tb-chart .play:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .tb-chart tr.playing .play { background: #1db954; color: var(--ink); }
+  .tb-chart tr.playing td { background: #1db9541a; }
   .tb-chart .ft { display: block; font-size: 0.72em; line-height: 1.2; color: var(--muted); }
   .tb-more { margin-left: auto; font-family: var(--display); font-size: 11px; color: var(--muted); letter-spacing: 0.05em; }
 
@@ -224,13 +296,30 @@
     left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px));
     display: grid; gap: 8px; justify-items: center;
   }
-  .chat { display: flex; gap: 8px; width: min(600px, 100%); }
-  .chat input {
-    flex: 1; min-width: 0; font-family: var(--body); font-size: 17px; color: var(--ink);
-    background: var(--paper); border: 3px solid var(--ink); border-radius: 4px; padding: 8px 10px;
-  }
-  .chat input::placeholder { color: #6d7690; }
   .hint { margin: 0; font-family: var(--display); font-size: 10px; letter-spacing: 0.05em; color: var(--ink); text-align: center; background: var(--paper); border: 2px solid var(--ink); border-radius: 3px; padding: 2px 8px; }
+  /* Now playing: sits above the hint while a song is loaded; the dialog box moves up to make room. */
+  .np {
+    --np-btn: 28px;
+    width: min(440px, 100%); height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 0 8px;
+    background: var(--paper); border: 3px solid var(--ink); border-radius: 4px; box-shadow: 0 4px 0 var(--ink);
+  }
+  .app:has(.np:not([hidden])) .textbox:not(.is-modal) { bottom: calc(108px + env(safe-area-inset-bottom, 0px)); }
+  .np .np-cover { flex: none; width: 28px; height: 28px; object-fit: cover; border-radius: 3px; background: var(--ink); color: var(--gold); display: grid; place-items: center; }
+  .np .np-cover:not([src]) { visibility: hidden; }
+  .np-main { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .np-title { font-family: var(--display); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .np-row { display: flex; align-items: center; gap: 6px; }
+  .np-seek { flex: 1; min-width: 0; height: 14px; margin: 0; accent-color: #1db954; cursor: pointer; }
+  .np-time { flex: none; font-family: var(--display); font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .np button {
+    flex: none; width: var(--np-btn); height: var(--np-btn); padding: 0; display: grid; place-items: center;
+    font-family: var(--display); font-size: 11px; line-height: 1; color: var(--paper); background: var(--ink);
+    border: 2px solid var(--ink); border-radius: 50%; cursor: pointer;
+  }
+  .np .np-toggle { background: #1db954; color: var(--ink); }
+  .np button:hover { background: var(--accent); color: var(--paper); }
+  .np .np-close { --np-btn: 22px; font-size: 10px; background: none; color: var(--muted); border-color: transparent; }
+  .np button:focus-visible, .np-seek:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
   .toast {
     position: fixed; left: 50%; top: calc(16px + env(safe-area-inset-top, 0px)); transform: translateX(-50%);
@@ -277,15 +366,21 @@
       <table class="tb-chart" id="tbChart" hidden></table>
       <div class="tb-binder" id="tbBinder" hidden></div>
       <div class="tb-quests" id="tbQuests" hidden></div>
+      <div class="tb-stand" id="tbStand" hidden></div>
       <div class="tb-foot"><a class="pbtn tb-link" id="tbLink" href="#" target="_blank" rel="noopener" hidden>♫ Open my Spotify</a><span class="tb-more" id="tbMore"></span></div>
     </div>
   </main>
 
   <section class="dock">
-    <form class="chat" id="chat" autocomplete="off">
-      <input id="chatInput" placeholder="Ask me something… try “work” or “hockey”" aria-label="Ask Jojo a question">
-      <button class="pbtn" type="submit">Send</button>
-    </form>
+    <div class="np" id="np" role="region" aria-label="Now playing" hidden>
+      <img class="np-cover" id="npCover" alt="">
+      <button type="button" class="np-toggle" id="npToggle">▶</button>
+      <div class="np-main">
+        <span class="np-title" id="npTitle"></span>
+        <div class="np-row"><input class="np-seek" id="npSeek" type="range" min="0" max="0" step="0.1" value="0" aria-label="Seek"><span class="np-time" id="npTime">0:00 / 0:00</span></div>
+      </div>
+      <button type="button" class="np-close" id="npClose" aria-label="Stop and close player">✕</button>
+    </div>
     <p class="hint">Click on items around the room to learn more about me</p>
   </section>
   <div class="card-zoom" id="cardZoom" role="dialog" aria-modal="true" tabindex="-1" hidden></div>
@@ -302,29 +397,52 @@ const LINKS = {
 };
 
 const CONTENT = {
-  pc: { name: 'PC setup', kw: ['work','job','opener','rbc','toyota','missingwealth','startup','build','project','ai','company','resume','résumé','cv','experience','background','career'], pages: [
-    "My quest log: every job I've taken on, plus the side quests I build for fun. Pick one to see what I did.",
+  pc: { name: 'PC setup', pages: [
+    "My journey so far: every job and side project is a level, from my first internship to where I am now. Pick a level to take a look.",
     { quests: true } ] },
-  music: { name: 'Keys and guitar', kw: ['guitar','piano','keyboard','play','instrument','instruments'], pages: [
-    "A keyboard on its stand, and a guitar in the corner.",
-    "[Add what you play, how long you've played and a song you're learning.]" ] },
-  jerseys: { name: 'My Teams', kw: ['leafs','hockey','nhl','raptors','basketball','nba','jays','blue jays','baseball','mlb','jersey','jerseys','toronto team'], pages: [
+  music: { name: 'Keys and guitar', pages: [
+    "What I'm currently playing on piano and guitar.",
+    { stand: true } ] },
+  jerseys: { name: 'My Teams', pages: [
     "Maple Leafs, Raptors and Blue Jays. I grew up in Mississauga, so these came with the territory.",
     "[Add a favourite Leafs, Raptors or Jays moment.]" ] },
-  spotify: { name: 'Record player', link: 'spotify', kw: ['spotify','music','song','songs','listen','listening','playlist','artist','artists','band','genre','taste','vinyl','record','records'], pages: [
+  spotify: { name: 'Record player', link: 'spotify', pages: [
     "Here's my current rotation: the songs and artists I keep coming back to.",
     { chart: 'rotation' } ] },
-  cards: { name: 'Card shelf', kw: ['pokemon','pokémon','cards','card','collect','collection','trading'], pages: [
+  cards: { name: 'Card shelf', pages: [
     "My 9 most prized Pokémon cards. Click one for a closer look.",
     { binder: true } ] },
-  sports: { name: 'Sports', kw: ['ski','skis','skiing','snowboard','snowboarding','mountain','winter','sport','sports','gym','weights','lift','lifting','workout','fitness','glove','basketball'], pages: [
+  sports: { name: 'Sports', pages: [
     "Skis, a snowboard, dumbbells, a baseball glove and a basketball. Winter weekends belong to the mountains. The rest of the year it's lifting, baseball and some basketball.",
     "[Add your home mountain, your position, or where you play.]" ] },
-  window: { name: 'Window', kw: ['where','live','from','toronto','mississauga','san francisco','sf','canada','ontario'], pages: [
+  window: { name: 'Window', pages: [
     "I'm originally from Mississauga, Ontario. These days I live and work in San Francisco." ] },
 };
 
 // Record player chart, ranked 1-5. img is a path like '/room/music/song.jpg' (leave '' for a placeholder tile).
+// audio is a path like '/audio/song.mp3'; songs without one get no play button.
+// Music stand: pieces I'm practicing. progress is how much of the piece I can play (0-100). id is a MuseScore score path (user/<user>/scores/<score>), shown as an embed;
+// pieces without one get a chord sheet built from sheet (capo, key and each section's chords; '|' starts a new line), plus a link.
+const STAND = [
+  { inst: 'Piano', progress: 35, title: 'Merry-Go-Round of Life', from: "Howl's Moving Castle · Joe Hisaishi", by: 'PianoChannel', id: 'user/16006641/scores/4197961' },
+  { inst: 'Piano', progress: 30, title: 'Test Drive / Romantic Flight', from: 'How to Train Your Dragon · John Powell', by: 'jj7676', id: 'user/16846136/scores/7909259' },
+  { inst: 'Piano', progress: 50, title: "Pirates of the Caribbean Theme", from: 'Pirates of the Caribbean · Klaus Badelt', by: 'sethbarraclough', id: 'user/34538551/scores/6575786' },
+  { inst: 'Guitar', progress: 40, title: 'Let Her Go', from: 'Passenger', site: 'Ultimate Guitar', link: 'https://tabs.ultimate-guitar.com/tab/passenger/let-her-go-chords-1137467',
+    sheet: { capo: '7th fret', key: 'Em', tuning: 'Standard (E A D G B E)', sections: [
+      ['Intro', 'D | Cmaj7 D6 | Em D6', 'Fingerpicked, repeat from Cmaj7'],
+      ['Chorus', 'C G | D Em | C G D', '×2'],
+      ['Instrumental', 'Em C D Bm | Em C D'],
+      ['Verse 1', 'Em C | D Bm | Em C D', '×2'],
+      ['Chorus', 'C G | D Em | C G D', '×2'],
+      ['Verse 2', 'Em C | D Bm | Em C D', '×2'],
+      ['Chorus', 'C G | D Em | C G D', '×2'],
+      ['Bridge', 'Em | C D', '×2, then Em C D Bm'],
+      ['Interlude', 'Em C D'],
+      ['Chorus', 'C G | D Em | C G D', '×2'],
+      ['Outro chorus', 'C G | D Em | C G D', 'One strum each, then no chords to the end'],
+    ] } },
+];
+
 const ROTATION = {
   artists: [
     { name: 'NIKI', img: '/room/music/niki.jpeg' },
@@ -334,11 +452,11 @@ const ROTATION = {
     { name: 'Jeremy Zucker', ft: 'Chelsea Cutler', img: '/room/music/jeremy-zucker.jpeg' },
   ],
   songs: [
-    { title: 'Backburner', img: '/room/music/nicole.jpeg' },
-    { title: 'Soft Spot', img: '/room/music/soft-spot.jpeg' },
-    { title: 'Illicit Affairs', img: '/room/music/illicit-affairs.jpg' },
-    { title: 'Passionfruit', img: '/room/music/passionfruit.jpeg' },
-    { title: 'You were good to me', img: '/room/music/you-were-good-to-me.jpeg' },
+    { title: 'Backburner', img: '/room/music/nicole.jpeg', audio: '/audio/backburner.mp3' },
+    { title: 'Soft Spot', img: '/room/music/soft-spot.jpeg', audio: '/audio/soft-spot.mp3' },
+    { title: 'Illicit Affairs', img: '/room/music/illicit-affairs.jpg', audio: '/audio/illicit-affairs.mp3' },
+    { title: 'Passionfruit', img: '/room/music/passionfruit.jpeg', audio: '/audio/passionfruit.mp3' },
+    { title: 'You were good to me', img: '/room/music/you-were-good-to-me.jpeg', audio: '/audio/you-were-good-to-me.mp3' },
   ],
 };
 
@@ -357,6 +475,15 @@ const BINDER = [
 // PC quest log. Main quests are jobs, side quests are projects, newest first. link is optional (repo or demo URL).
 const PLAYER = { name: 'Jojo Ngai', cls: 'Management Engineering, University of Waterloo (2021 – 2026)' };
 const QUESTS = [
+  { type: 'main', title: 'Software Engineer', org: 'Resonate AI', when: 'May 2026 – Present', where: 'San Francisco, CA',
+    blurb: 'AI voice and SMS agents for dental clinics.',
+    log: [
+      'Designed a TypeScript abstraction layer that unifies 6 dental scheduling systems (Dentrix, OpenDental and more) behind one interface, so AI voice and SMS agents can book, reschedule and cancel appointments on any of them.',
+      'Built an LLM eval pipeline that scores 10,000+ agent calls a week on custom rubrics using transcripts and tool calls, plus a test bench where simulated patients call and text a mock clinic and an LLM judges each conversation, so prompt changes can be validated fast.',
+      'Built Practice 360, an analytics dashboard tracking 10+ metrics (retention, no-shows, chair utilization) across 250+ dental locations, moving it off live system calls onto synced data for faster loads.',
+      'Led engineering for pilots and new AI agent launches across customers totaling $100K+ ARR, owning integration setup, prompt tuning and production fixes.',
+    ],
+    loot: ['TypeScript', 'LLM evals', 'Voice & SMS agents', 'Prompt engineering', 'Dentrix', 'OpenDental'] },
   { type: 'main', title: 'Software Engineer', org: 'Opener', when: 'Sept 2025 – Dec 2025', where: 'Toronto, ON',
     blurb: 'Client-facing features, data ingestion and backend development.',
     log: [
@@ -535,7 +662,7 @@ function blit(p, id) {
     }
   });
 }
-const draw = (p, id) => (p.rows ? blit(p, id) : box(p, id, false));
+const draw = (p, id) => (p.hide ? null : p.rows ? blit(p, id) : box(p, id, false));
 
 const LEAFS = [
   "..........gg..........",
@@ -743,7 +870,7 @@ const blackKeys = [];
 for (let k = 0; k < 16; k++) if ([1, 1, 0, 1, 1, 1, 0][k % 7]) blackKeys.push(B(0.33, 1.57 + k * 0.152, 1.19, 0.17, 0.08, 0.02, '#15161a', { ol: false }));
 
 const ITEMS = [
-  { key: null, wall: true, f: [1.2, 0, 1.8, 0.3], parts: [
+  { key: 'window', wall: true, f: [1.2, 0, 1.8, 0.3], parts: [
     B(1.2, 0, 2.0, 1.8, 0.1, 1.7, '#ffffff', { ink: '#8a97ad' }),
     B(1.32, 0.1, 2.12, 1.56, 0.01, 1.46, '#9fd8f6', { ol: false, glass: true, cs: ['#bfe6fa', '#a8dcf7', '#9fd8f6'] }),
     B(2.05, 0.11, 2.12, 0.1, 0.01, 1.46, '#ffffff', { ol: false }),
@@ -889,6 +1016,10 @@ const ITEMS = [
   { key: null, block: true, f: [0, 6.6, 0.85, 1.4], parts: wardrobe() },
 ];
 
+// A light streak on the vinyl that circles the label while a song plays.
+const GLINT = B(7.3, 4.85, 0.85, 0.07, 0.07, 0.004, '#8d93a3', { faces: 'top', ol: false, hide: true });
+ITEMS.find(it => it.key === 'spotify').parts.push(GLINT);
+const NOTE = ['..kk', '..kK', '..k.', '..k.', 'kkk.', 'kkk.'];
 const TARGETS = Object.keys(CONTENT);
 const tid = k => (k ? TARGETS.indexOf(k) + 1 : 0);
 for (const it of ITEMS) {
@@ -1130,6 +1261,13 @@ function render(time) {
     }
     for (const i of out) fb[i] = HLC;
   }
+  if (nowPlaying >= 0 && !audio.paused && !reduceMotion) {
+    const [nx, ny] = P(7.33, 5.08, 1.0), ink = col('#1e2233'), hi = col('#ffd23f');
+    for (let n = 0; n < 2; n++) {
+      const t = (time / 2200 + n / 2) % 1, x0 = Math.round(nx + 6 * n - 3 + Math.sin(t * 6 + n) * 3), y0 = Math.round(ny - 6 - t * 26);
+      NOTE.forEach((row, v) => { for (let u = 0; u < row.length; u++) if (row[u] !== '.') px(x0 + u, y0 + v, row[u] === 'K' ? hi : ink, 0); });
+    }
+  }
   ctx.putImageData(img, 0, 0);
 }
 
@@ -1175,6 +1313,12 @@ function update(dt) {
     for (const b of birds) { b.x += b.v * dt; if (b.x > LW + 6) { b.x = -6; b.y = 20 + Math.random() * LH * 0.25; } }
   }
   if (flashT > 0) flashT -= dt;
+  const spinning = nowPlaying >= 0 && !audio.paused;
+  GLINT.hide = !spinning;
+  if (spinning) {
+    const a = reduceMotion ? 0.8 : performance.now() / 1000 * 3.5;
+    GLINT.x = 7.295 + Math.cos(a) * 0.2; GLINT.y = 5.045 + Math.sin(a) * 0.2;
+  }
 }
 
 /* ---------- Dialogue ---------- */
@@ -1185,12 +1329,22 @@ const tbBinder = document.getElementById('tbBinder'), cardZoom = document.getEle
 // A page is either a string (typed out) or a { chart } / { binder } / { quests } panel (shown at once).
 const pageLen = p => (typeof p === 'string' ? p.length : 0);
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-function chartCell(label, img, cls, ft) {
+function chartCell(label, img, cls, ft, play) {
   const td = el('td'), row = el('div', 'song'), text = el('span', '', label || '');
   if (ft) text.append(el('small', 'ft', `ft. ${ft}`));
+  if (play) row.append(play);
   row.append(img ? Object.assign(el('img', cls), { src: img, alt: '' }) : el('span', cls, '♫'), text);
   td.append(row);
   return td;
+}
+function playButton(i) {
+  const s = ROTATION.songs[i];
+  // Rows without audio keep an empty slot so the covers stay lined up.
+  if (!s || !s.audio) return ROTATION.songs.some(x => x.audio) ? el('span', 'play-slot') : null;
+  const b = el('button', 'play');
+  b.type = 'button'; b.dataset.i = i;
+  b.addEventListener('click', e => { e.stopPropagation(); toggleSong(i); });
+  return b;
 }
 function renderChart() {
   const head = el('thead'), hr = el('tr');
@@ -1200,11 +1354,64 @@ function renderChart() {
   for (let i = 0; i < 5; i++) {
     const a = ROTATION.artists[i] || {}, s = ROTATION.songs[i] || {}, tr = el('tr'), rank = el('td', 'rank');
     rank.append(el('span', '', i + 1));
-    tr.append(rank, chartCell(s.title, s.img, 'cover'), chartCell(a.name, a.img, 'cover round', a.ft));
+    tr.append(rank, chartCell(s.title, s.img, 'cover', null, playButton(i)), chartCell(a.name, a.img, 'cover round', a.ft));
     body.append(tr);
   }
   tbChart.replaceChildren(head, body);
+  syncPlayButtons();
 }
+// Record player: one song at a time. It keeps playing after the chart closes and moves on to the next song with audio.
+const audio = new Audio();
+audio.preload = 'none';
+let nowPlaying = -1;
+function toggleSong(i) {
+  if (nowPlaying === i) { audio.paused ? audio.play().catch(() => {}) : audio.pause(); return; }
+  nowPlaying = i; audio.src = ROTATION.songs[i].audio;
+  audio.play().catch(() => {});
+}
+function syncPlayButtons() {
+  tbChart.querySelectorAll('button.play').forEach(b => {
+    const on = +b.dataset.i === nowPlaying && !audio.paused, s = ROTATION.songs[+b.dataset.i];
+    b.textContent = on ? '❚❚' : '▶';
+    b.setAttribute('aria-label', `${on ? 'Pause' : 'Play'} ${s.title}`);
+    b.closest('tr').classList.toggle('playing', +b.dataset.i === nowPlaying);
+  });
+  syncNowPlaying();
+}
+// Now-playing bar: play/pause and a seekable progress bar for the current song.
+const np = document.getElementById('np'), npToggle = document.getElementById('npToggle'), npSeek = document.getElementById('npSeek');
+const npTitle = document.getElementById('npTitle'), npTime = document.getElementById('npTime'), npCover = document.getElementById('npCover');
+const fmtTime = t => (isFinite(t) ? `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}` : '0:00');
+let npDragging = false;
+function syncNowPlaying() {
+  np.hidden = nowPlaying < 0;
+  if (nowPlaying < 0) return;
+  const s = ROTATION.songs[nowPlaying], on = !audio.paused;
+  npTitle.textContent = s.title;
+  if (s.img) npCover.src = s.img; else npCover.removeAttribute('src');
+  npToggle.textContent = on ? '❚❚' : '▶';
+  npToggle.setAttribute('aria-label', `${on ? 'Pause' : 'Play'} ${s.title}`);
+  syncProgress();
+}
+function syncProgress() {
+  const d = isFinite(audio.duration) ? audio.duration : 0;
+  npSeek.max = d;
+  if (!npDragging) npSeek.value = audio.currentTime;
+  npTime.textContent = `${fmtTime(+npSeek.value)} / ${fmtTime(d)}`;
+}
+npToggle.addEventListener('click', () => { if (nowPlaying >= 0) toggleSong(nowPlaying); });
+npSeek.addEventListener('input', () => { npDragging = true; syncProgress(); });
+npSeek.addEventListener('change', () => { npDragging = false; audio.currentTime = +npSeek.value; });
+document.getElementById('npClose').addEventListener('click', () => { audio.pause(); nowPlaying = -1; syncPlayButtons(); });
+audio.addEventListener('timeupdate', syncProgress);
+audio.addEventListener('loadedmetadata', syncProgress);
+audio.addEventListener('play', syncPlayButtons);
+audio.addEventListener('pause', syncPlayButtons);
+audio.addEventListener('ended', () => {
+  const next = ROTATION.songs.findIndex((s, j) => j > nowPlaying && s.audio);
+  if (next >= 0) toggleSong(next); else { nowPlaying = -1; syncPlayButtons(); }
+});
+audio.addEventListener('error', () => { nowPlaying = -1; syncPlayButtons(); showToast("That song couldn't load."); });
 function renderBinder() {
   const rings = el('div', 'rings'), pockets = el('div', 'pockets');
   rings.setAttribute('aria-hidden', 'true');
@@ -1220,49 +1427,178 @@ function renderBinder() {
   }));
   tbBinder.replaceChildren(rings, pockets);
 }
-// Quest log: a list of quests on the left, the selected quest's details on the right (one pane at a time on phones).
-let questSel = 0;
-function renderQuests() {
-  const side = el('div', 'q-side'), player = el('div', 'q-player'), list = el('div', 'q-list'), detail = el('div', 'q-detail');
-  player.append(el('b', '', PLAYER.name), el('span', '', PLAYER.cls));
-  const groups = [['main', `Main quests · ${QUESTS.filter(q => q.type === 'main').length}`], ['side', `Side quests · ${QUESTS.filter(q => q.type === 'side').length}`]];
-  for (const [type, label] of groups) {
-    list.append(el('p', 'q-group', label));
-    QUESTS.forEach((q, i) => {
-      if (q.type !== type) return;
-      const b = el('button', 'q-item');
-      b.type = 'button'; b.dataset.i = i; b.setAttribute('aria-current', String(i === questSel));
-      b.append(el('b', '', q.title), el('small', '', q.org ? `${q.org} · ${q.when}` : q.when));
-      b.addEventListener('click', () => { questSel = i; showQuest(true); });
-      list.append(b);
-    });
-  }
-  side.append(player, list);
-  tbQuests.replaceChildren(side, detail);
-  showQuest(false);
+// Level select: jobs and projects as levels on an overworld road, oldest first, ending at the job Jojo is in now.
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const questStart = q => { const m = q.when.match(/([a-z]{3})[a-z]*\.? (\d{4})/i); return m ? +m[2] * 12 + MONTHS.indexOf(m[1].toLowerCase()) : 0; };
+const isCurrent = q => /present$/i.test(q.when);
+// "May 2025 – Aug 2025" → "2025", "Jan 2024 – Apr 2025" → "2024 – 2025", "May 2026 – Present" → "2026 – now".
+function questYears(when) {
+  const ys = when.match(/\d{4}/g) || [], end = /present$/i.test(when) ? 'now' : ys[ys.length - 1];
+  return !ys.length ? when : ys[0] === end ? ys[0] : `${ys[0]} – ${end}`;
 }
-function showQuest(picked) {
-  const q = QUESTS[questSel], detail = tbQuests.querySelector('.q-detail');
-  tbQuests.querySelectorAll('.q-item').forEach(b => b.setAttribute('aria-current', String(+b.dataset.i === questSel)));
-  const back = el('button', 'q-back', '◂ All quests');
-  back.type = 'button';
-  back.addEventListener('click', () => { tbQuests.classList.remove('show-detail'); tbQuests.querySelector('[aria-current="true"]').focus(); });
-  const kids = [back, el('span', 'q-status' + (q.type === 'side' ? ' side' : ''), q.type === 'side' ? '★ Side quest' : '✓ Quest complete'), el('h3', 'q-title', q.title)];
-  if (q.org) kids.push(el('p', 'q-org', q.org));
-  kids.push(el('p', 'q-meta', [q.when, q.where].filter(Boolean).join(' · ')));
+// Trail order: by start date, jobs before projects that start the same month.
+const LEVELS = QUESTS.map((q, i) => i).sort((a, b) => questStart(QUESTS[a]) - questStart(QUESTS[b]) || (QUESTS[a].type === 'side') - (QUESTS[b].type === 'side'));
+let questSel = Math.max(0, LEVELS.findIndex(i => isCurrent(QUESTS[i])));
+let lvObserver;
+// Pixel sprites as tiny SVGs: each row is a string of palette keys, '.' is transparent.
+function sprite(rows, pal, px) {
+  const w = rows[0].length, h = rows.length;
+  let rects = '';
+  rows.forEach((r, y) => [...r].forEach((k, x) => { if (pal[k]) rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[k]}"/>`; }));
+  return `<svg width="${w * px}" height="${h * px}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" aria-hidden="true">${rects}</svg>`;
+}
+const DECO = {
+  tree: sprite(['...kkkk...', '..kggggk..', '.kgglgggk.', '.kglggggk.', 'kggggggdgk', 'kgggggdggk', '.kgdggggk.', '..kkggkk..', '....kbk...', '....kbk...', '...kkkkk..'],
+    { k: '#1e2233', g: '#3d8f3a', l: '#6dc366', d: '#2f7a2d', b: '#7a5126' }, 3),
+  bush: sprite(['..kkk.kk..', '.kgggkggk.', 'kglgggggdk', 'kggggggddk', '.kkkkkkkk.'], { k: '#1e2233', g: '#3d8f3a', l: '#6dc366', d: '#2f7a2d' }, 3),
+  rock: sprite(['..kkkk..', '.kwwllk.', 'kwllllsk', 'kllllssk', '.kkkkkk.'], { k: '#1e2233', w: '#d9dde6', l: '#aeb6c6', s: '#7d869c' }, 3),
+  flowers: sprite(['.p...y..', 'pyp.yry.', '.g...g..', '.g.p.g..', '...g....'], { p: '#f4a6c8', y: '#ffd23f', r: '#e04a3f', g: '#2f7a2d' }, 3),
+};
+const HERO = sprite(['..hhhh..', '.hhhhhh.', '.hssssh.', '.sesses.', '..ssss..', '.bbbbbb.', 'sbbbbbbs', 'sbbbbbbs', '..pppp..', '..p..p..', '.kk..kk.'],
+  { h: '#3b2a20', s: '#f1c7a0', e: '#1e2233', b: '#3a6fc4', p: '#1e2233', k: '#5a3a22' }, 3);
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.6l-6.4 3.5L7 14l-5.3-5 7.2-.9z" fill="#ffd23f" stroke="#1e2233" stroke-width="2" stroke-linejoin="round"/></svg>';
+function renderQuests() {
+  const map = el('div', 'lv-map'), world = el('div', 'lv-world'), card = el('div', 'lv-card');
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.classList.add('lv-trail'); svg.setAttribute('aria-hidden', 'true');
+  for (const c of ['edge', 'road', 'ruts']) { const p = document.createElementNS(svg.namespaceURI, 'path'); p.classList.add(c); svg.append(p); }
+  world.append(svg);
+  LEVELS.forEach((qi, n) => {
+    const q = QUESTS[qi], b = el('button', 'lv-node' + (q.type === 'side' ? ' side' : '') + (isCurrent(q) ? ' now' : ''));
+    b.type = 'button'; b.dataset.n = n;
+    const pin = el('span', 'lv-pin'), label = el('span', 'lv-label');
+    if (q.type === 'side') pin.innerHTML = STAR;
+    pin.append(el('span', '', n + 1));
+    label.append(el('b', '', q.org || q.title), el('small', '', questYears(q.when)));
+    b.append(pin, label);
+    b.setAttribute('aria-label', `Level ${n + 1}: ${q.org ? `${q.title} at ${q.org}` : q.title}, ${q.when}`);
+    b.addEventListener('click', () => selectLevel(n));
+    world.append(b);
+  });
+  map.append(world);
+  tbQuests.replaceChildren(map, card);
+  layoutLevels();
+  lvObserver?.disconnect();
+  lvObserver = new ResizeObserver(layoutLevels);
+  lvObserver.observe(map);
+  showQuest();
+  map.querySelector(`[data-n="${questSel}"]`)?.scrollIntoView({ block: 'nearest' });
+}
+// Snake the road across rows; at each row's end it swings out toward the edge so it never runs through a label.
+// Scenery fills the gaps between levels, a signpost marks the first level of each year, and Jojo stands on the current one.
+function layoutLevels() {
+  const map = tbQuests.querySelector('.lv-map'), world = map?.querySelector('.lv-world'); if (!world) return;
+  const w = map.clientWidth, cols = w < 420 ? 2 : w < 640 ? 3 : 4, rowH = 132, top = 78, edgeX = 30;
+  const pts = LEVELS.map((_, n) => {
+    const row = Math.floor(n / cols), c = n % cols, col = row % 2 ? cols - 1 - c : c;
+    return [(col + 0.5) / cols * w, top + row * rowH];
+  });
+  world.querySelectorAll('.lv-node').forEach((b, n) => { b.style.left = `${pts[n][0]}px`; b.style.top = `${pts[n][1]}px`; });
+  const edge = x => (x > w / 2 ? w - edgeX : edgeX);
+  let d = `M${pts[0][0]} ${pts[0][1]}`;
+  for (let n = 1; n < pts.length; n++) {
+    const [x, y] = pts[n], [px, py] = pts[n - 1];
+    d += y === py ? ` H${x}` : ` H${edge(px)} V${y} H${x}`;
+  }
+  const h = top + Math.ceil(LEVELS.length / cols) * rowH - 30;
+  world.style.height = `${h}px`;
+  const svg = world.querySelector('.lv-trail');
+  svg.setAttribute('width', w); svg.setAttribute('height', h);
+  svg.querySelectorAll('path').forEach(p => p.setAttribute('d', d));
+  world.querySelectorAll('.lv-deco, .lv-sign, .lv-hero').forEach(e => e.remove());
+  const place = (cls, html, x, y) => { const e = el('div', cls); e.innerHTML = html; e.style.left = `${x}px`; e.style.top = `${y}px`; world.append(e); };
+  // Signposts go down first (kept inside the map) so scenery can stay clear of them.
+  const signs = [];
+  let year = null;
+  LEVELS.forEach((qi, n) => {
+    const y = Math.floor(questStart(QUESTS[qi]) / 12);
+    if (y !== year) { year = y; signs.push([Math.max(36, pts[n][0] - 50), pts[n][1] - 62]); place('lv-sign', `<span>${y}</span>`, ...signs[signs.length - 1]); }
+    if (isCurrent(QUESTS[qi])) place('lv-hero', HERO, pts[n][0], pts[n][1] - 24);
+  });
+  const clear = (x, y) => signs.every(([sx, sy]) => Math.abs(sx - x) > 56 || Math.abs(sy + 20 - y) > 50);
+  const deco = (kind, x, y) => { if (clear(x, y)) place('lv-deco', DECO[kind], x, y); };
+  // Scenery: above the road between neighbours, and in the open grass past the end of each row. Fixed picks so it never reshuffles.
+  const kinds = ['tree', 'bush', 'tree', 'flowers', 'rock', 'tree', 'bush', 'flowers'];
+  let k = 0;
+  for (let n = 1; n < pts.length; n++) {
+    const [x, y] = pts[n], [px, py] = pts[n - 1];
+    if (y !== py) continue;
+    deco(kinds[k++ % kinds.length], (x + px) / 2, y - 22);
+    if (n % 3 === 0) deco(kinds[(k + 3) % kinds.length], (x + px) / 2 + 26, y + 54);
+  }
+  const last = pts[pts.length - 1], rowsUsed = Math.ceil(LEVELS.length / cols), lastCols = LEVELS.length - (rowsUsed - 1) * cols;
+  for (let c = lastCols; c < cols; c++) {
+    const col = (rowsUsed - 1) % 2 ? cols - 1 - c : c;
+    deco('tree', (col + 0.35) / cols * w, last[1] + 4);
+    deco('bush', (col + 0.62) / cols * w, last[1] + 30);
+  }
+}
+function selectLevel(n) {
+  questSel = Math.min(LEVELS.length - 1, Math.max(0, n));
+  showQuest();
+  const b = tbQuests.querySelector(`[data-n="${questSel}"]`);
+  b?.focus(); b?.scrollIntoView({ block: 'nearest' });
+}
+function showQuest() {
+  const q = QUESTS[LEVELS[questSel]], card = tbQuests.querySelector('.lv-card');
+  tbQuests.querySelectorAll('.lv-node').forEach(b => b.setAttribute('aria-current', String(+b.dataset.n === questSel)));
+  const status = q.type === 'side' ? ['side', '★ Side quest'] : isCurrent(q) ? ['active', '▶ In progress'] : ['', '✓ Cleared'];
+  const meta = el('p', 'q-meta');
+  if (q.org) meta.append(el('b', '', q.org), ' · ');
+  meta.append(el('span', 'q-when', q.when));
+  if (q.where) meta.append(` · ${q.where}`);
+  const legend = el('div', 'lv-legend');
+  legend.append(el('span', 'main', 'Job'), el('span', 'side', 'Project'));
+  legend.querySelectorAll('span').forEach(s => s.prepend(el('i')));
+  const kids = [legend, el('span', 'q-status ' + status[0], `Level ${questSel + 1} · ${status[1]}`), el('h3', 'q-title', q.title), meta];
   if (q.blurb) kids.push(el('p', 'q-blurb', q.blurb));
-  const log = el('ul', 'q-objectives');
-  log.append(...q.log.map(t => el('li', '', t)));
-  const loot = el('div', 'q-loot');
-  loot.append(...q.loot.map(t => el('span', '', t)));
-  kids.push(el('h4', 'q-h', 'Objectives'), log, el('h4', 'q-h', 'Skills earned'), loot);
   if (q.link) kids.push(Object.assign(el('a', 'pbtn q-link', 'Open project ↗'), { href: q.link, target: '_blank', rel: 'noopener' }));
-  detail.replaceChildren(...kids);
-  detail.scrollTop = 0;
-  tbQuests.classList.toggle('show-detail', picked);
-  if (picked && matchMedia('(max-width: 640px)').matches) back.focus();
+  card.replaceChildren(...kids);
 }
 tbQuests.addEventListener('click', e => e.stopPropagation());
+// Music stand: one MuseScore embed at a time, swapped when another piece is picked.
+const tbStand = document.getElementById('tbStand');
+let standSel = 0;
+const newTab = (a, href) => Object.assign(a, { href, target: '_blank', rel: 'noopener' });
+function renderStand() {
+  const tabs = el('div', 'st-tabs'), sheet = el('div', 'st-sheet'), credit = el('p', 'st-credit');
+  STAND.forEach((s, i) => {
+    const b = el('button', 'st-tab');
+    b.type = 'button';
+    const prog = el('span', 'st-prog'), bar = el('span', 'st-bar'), fill = el('i');
+    fill.style.width = `${s.progress}%`; bar.append(fill);
+    prog.append(bar, el('span', '', `${s.progress}%`));
+    prog.setAttribute('aria-label', `${s.progress}% learned`);
+    b.append(el('span', 'st-inst', s.inst), el('b', '', s.title), el('small', '', s.from), prog);
+    b.addEventListener('click', () => { standSel = i; renderStand(); });
+    b.setAttribute('aria-pressed', String(i === standSel));
+    tabs.append(b);
+  });
+  const s = STAND[standSel];
+  if (s.id) {
+    const url = `https://musescore.com/${s.id}`;
+    sheet.append(Object.assign(el('iframe'), { src: `${url}/embed`, title: `Sheet music: ${s.title}`, loading: 'lazy', allow: 'autoplay; fullscreen', allowFullscreen: true }));
+    credit.append(`${s.inst} arrangement by `, newTab(el('a', '', s.by), url), ' on MuseScore');
+  } else {
+    const { capo, key, tuning, sections } = s.sheet, head = el('div', 'st-chart-head'), grid = el('div', 'st-sections');
+    head.append(el('b', '', s.title), el('span', '', `Capo ${capo} · Key ${key} · ${tuning}`));
+    for (const [name, chords, note] of sections) {
+      const sec = el('section', 'st-sec');
+      sec.append(el('h4', '', name));
+      for (const line of chords.split('|')) {
+        const row = el('div', 'st-line');
+        row.append(...line.trim().split(/\s+/).map(c => el('span', 'st-chord', c)));
+        sec.append(row);
+      }
+      if (note) sec.append(el('small', '', note));
+      grid.append(sec);
+    }
+    sheet.classList.add('is-chart'); sheet.append(head, grid);
+    credit.append('Chords only. ', newTab(el('a', '', `Full tab with lyrics on ${s.site} ↗`), s.link));
+  }
+  tbStand.replaceChildren(tabs, sheet, credit);
+}
+tbStand.addEventListener('click', e => e.stopPropagation());
 // Clicks inside the binder pick a card; they shouldn't also turn the dialog page.
 tbBinder.addEventListener('click', e => e.stopPropagation());
 let zoomFrom = null;
@@ -1286,7 +1622,7 @@ tbLink.addEventListener('click', e => {
   e.stopPropagation();
 });
 function openItem(key) { const c = CONTENT[key]; if (c) { flashKey = key; flashT = 1.5; openDialog(c.name, c.pages, c.link); } }
-function closeDialog() { dialog.open = false; tb.hidden = true; tb.classList.remove('is-binder', 'is-quests', 'is-modal'); }
+function closeDialog() { dialog.open = false; tb.hidden = true; tb.classList.remove('is-binder', 'is-quests', 'is-stand', 'is-modal'); tbStand.replaceChildren(); }
 function advance() {
   const full = pageLen(dialog.pages[dialog.page]);
   if (dialog.n < full) { dialog.n = full; drawText(); return; }
@@ -1294,12 +1630,13 @@ function advance() {
 }
 function drawText() {
   const t = dialog.pages[dialog.page], isText = typeof t === 'string';
-  tbText.hidden = !isText; tbChart.hidden = !t.chart; tbBinder.hidden = !t.binder; tbQuests.hidden = !t.quests;
-  tb.classList.toggle('is-binder', !!t.binder); tb.classList.toggle('is-chart', !!t.chart);
-  tb.classList.toggle('is-quests', !!t.quests); tb.classList.toggle('is-modal', !!(t.binder || t.quests));
+  tbText.hidden = !isText; tbChart.hidden = !t.chart; tbBinder.hidden = !t.binder; tbQuests.hidden = !t.quests; tbStand.hidden = !t.stand;
+  tb.classList.toggle('is-binder', !!t.binder); tb.classList.toggle('is-chart', !!t.chart); tb.classList.toggle('is-stand', !!t.stand);
+  tb.classList.toggle('is-quests', !!t.quests); tb.classList.toggle('is-modal', !!(t.binder || t.quests || t.stand));
   if (t.chart) renderChart();
   else if (t.binder) renderBinder();
   else if (t.quests) renderQuests();
+  else if (t.stand) renderStand();
   else tbText.textContent = t.slice(0, Math.floor(dialog.n));
   tbMore.textContent = dialog.n >= pageLen(t) ? (dialog.page < dialog.pages.length - 1 ? 'Next ▸' : 'Close ✕') : '';
 }
@@ -1310,23 +1647,13 @@ tb.addEventListener('click', e => {
 });
 document.getElementById('tbBackdrop').addEventListener('click', closeDialog);
 
-/* ---------- Chat (demo replies; swap for an LLM call later) ---------- */
-document.getElementById('chat').addEventListener('submit', e => {
-  e.preventDefault();
-  const inp = document.getElementById('chatInput'); const q = inp.value.trim().toLowerCase(); if (!q) return; inp.value = '';
-  if (/^(hi|hey|hello|yo|sup)\b/.test(q)) return openDialog('Jojo', ["Hey, I'm Jojo. Ask me about my work, my background, the Leafs, music I play or listen to, sports, Pokémon cards or where I'm from."]);
-  let bestKey = null, bestScore = 0;
-  for (const [k, c] of Object.entries(CONTENT)) { const s = c.kw.reduce((n, w) => n + (q.includes(w) ? 1 : 0), 0); if (s > bestScore) { bestScore = s; bestKey = k; } }
-  if (bestKey) { flashKey = bestKey; flashT = 2.5; openDialog('Jojo', CONTENT[bestKey].pages, CONTENT[bestKey].link); }
-  else openDialog('Jojo', ["I don't have an answer for that one yet. Try asking about my work, résumé, the Leafs, music or cards."]);
-});
-
 /* ---------- Input ---------- */
-const typing = e => e.target instanceof HTMLInputElement;
 addEventListener('keydown', e => {
-  if (typing(e)) return;
   const k = e.key.toLowerCase();
   if (!cardZoom.hidden) { if (k === 'escape' || k === 'e' || k === ' ' || k === 'enter') { e.preventDefault(); closeZoom(); } return; }
+  if (e.target === npSeek) return;
+  // On the level map, arrows step along the trail instead of walking.
+  if (dialog.open && !tbQuests.hidden && DIRS[k]) { e.preventDefault(); selectLevel(questSel + (k === 'a' || k === 'w' || k === 'arrowleft' || k === 'arrowup' ? -1 : 1)); return; }
   if (DIRS[k]) { keys.add(k); e.preventDefault(); }
   else if (k === 'e' || k === ' ' || k === 'enter') {
     if (e.target.closest && e.target.closest('a,button')) return;
@@ -1371,9 +1698,9 @@ function placePrompt() {
 }
 
 /* ---------- Layout, clock, links ---------- */
-// The canvas fills the whole screen; the room is centered between the top bar and the chat bar.
+// The canvas fills the whole screen; the room is centered between the top bar and the hint.
 function setup() {
-  const W = innerWidth, H = innerHeight, top = 64, bottom = 110;
+  const W = innerWidth, H = innerHeight, top = 64, bottom = 56;
   let k = Math.min(W / 300, (H - top - bottom) / 216);
   k = k >= 2 ? Math.floor(k) : Math.max(k, 0.6);
   SCALE = k; LW = Math.ceil(W / k); LH = Math.ceil(H / k);
@@ -1408,7 +1735,7 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
-setTimeout(() => openDialog('Jojo', ["Hey, I'm Jojo. Walk around my room and check things out, or ask me something below."]), 400);
+setTimeout(() => openDialog('Jojo', ["Hey, I'm Jojo. Walk around my room and check things out."]), 400);
 </script>
 
 </body></html>
