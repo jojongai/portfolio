@@ -207,7 +207,83 @@
   .is-quests .tb-more { padding: 3px 7px; color: var(--ink); background: var(--paper); border: 2px solid var(--ink); border-radius: 3px; }
   .tb-quests {
     --grass: #5cae55; --road: #e2c48a; --road-edge: #8a6a3a; --plaque: #1e2233e8;
-    position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; border-radius: 6px; overflow: hidden; color: var(--ink);
+    position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: 132px 1fr; border-radius: 6px; overflow: hidden; color: var(--ink);
+  }
+  /* PC menu: Career (the overworld), Games and Watch, like a game's pause menu. */
+  .pc-nav { display: flex; flex-direction: column; gap: 6px; padding: 40px 8px 10px; background: var(--ink); border-right: 4px solid #0b0d18; }
+  .pc-tab {
+    display: flex; align-items: center; gap: 6px; padding: 8px 8px; text-align: left; font-family: var(--display); font-size: 12px; letter-spacing: 0.04em;
+    color: #c9d0e4; background: none; border: 2px solid transparent; border-radius: 4px; cursor: pointer;
+  }
+  .pc-tab::before { content: '▸'; color: transparent; }
+  .pc-ic { display: grid; place-items: center; width: 24px; }
+  .pc-ic svg, .gm-art svg { display: block; }
+  .pc-tab[aria-pressed="true"] .pc-ic { filter: drop-shadow(0 0 0 var(--ink)) brightness(0.35); }
+  .pc-tab:hover { color: #fff; background: #ffffff10; }
+  .pc-tab[aria-pressed="true"] { color: var(--ink); background: var(--gold); border-color: #0b0d18; }
+  .pc-tab[aria-pressed="true"]::before { color: var(--ink); }
+  .pc-tab:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .pc-pane { position: relative; container-type: size; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .pc-page {
+    flex: 1; min-height: 0; overflow-y: auto; padding: 22px 22px 24px; color: var(--paper); scrollbar-color: #3a4160 transparent;
+    display: flex; flex-direction: column;
+    background: #1e2233 linear-gradient(#ffffff08 1px, transparent 1px) 0 0 / 100% 24px;
+  }
+  /* Content sits centred in the pop-up when it's shorter; auto margins drop to 0 if it overflows, so nothing is cut off. */
+  .pc-page > :first-child { margin-top: auto; }
+  .pc-page > :last-child { margin-bottom: auto; }
+  .pc-h { margin: 0 0 12px; font-family: var(--display); font-weight: 400; font-size: 13px; letter-spacing: 0.06em; color: var(--gold); }
+  .pc-sub { margin: -6px 0 16px; font-size: 14px; color: #9aa3bd; }
+  /* Games: a profile card per game, headline stat up top. */
+  .gm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+  .gm-card {
+    position: relative; display: grid; align-content: start; gap: 2px; padding: 12px 14px 14px;
+    background: #2a2f45; border: 3px solid #0b0d18; border-top: 8px solid var(--c); border-radius: 6px; box-shadow: 0 4px 0 #0b0d18;
+  }
+  .gm-name { font-family: var(--display); font-size: 13px; letter-spacing: 0.04em; color: #fff; }
+  .gm-label { margin-top: 2px; font-size: 12px; color: #9aa3bd; }
+  .gm-stat { display: flex; align-items: center; gap: 10px; font-family: var(--num); font-size: 32px; line-height: 0.95; color: var(--c); }
+  /* Rank badges are tiny pixel-art PNGs scaled up with hard edges. */
+  .gm-badge-lg, .gm-badge-sm { flex: none; image-rendering: pixelated; filter: drop-shadow(0 3px 0 #0b0d18); }
+  .gm-badge-lg { width: 44px; height: auto; }
+  .gm-badge-sm { width: 30px; height: auto; margin-right: 6px; vertical-align: -9px; }
+  .gm-card dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 10px 0 0; padding-top: 8px; border-top: 2px dashed #3a4160; font-size: 14px; }
+  .gm-card dt { color: #9aa3bd; }
+  .gm-card dd { margin: 0; color: var(--paper); }
+  .gm-link { justify-self: start; margin-top: 10px; padding: 3px 8px; font-family: var(--display); font-size: 10px; letter-spacing: 0.04em; color: var(--ink); text-decoration: none; background: var(--c); border: 2px solid #0b0d18; border-radius: 3px; box-shadow: 0 2px 0 #0b0d18; }
+  .gm-link:hover { filter: brightness(1.12); }
+  .gm-link:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .gm-card.inactive { filter: grayscale(0.7); opacity: 0.75; }
+  .gm-card.inactive:hover, .gm-card.inactive:focus-within { opacity: 1; }
+  .gm-head { display: flex; align-items: center; gap: 8px; min-height: 46px; }
+  .gm-head .gm-name { margin-right: auto; }
+  .gm-art { flex: none; filter: drop-shadow(0 3px 0 #0b0d18); }
+  .gm-art img { display: block; width: auto; height: 40px; image-rendering: pixelated; }
+  .gm-badge { flex: none; padding: 1px 6px 0; font-family: var(--num); font-size: 14px; text-transform: uppercase; color: var(--ink); background: #c9d0e4; border-radius: 2px; }
+  /* Watch: two rows of poster cards, currently watching on top and all-time favourites below. */
+  /* Posters grow to fill the pane: as wide as it allows, but short enough that both rows fit without scrolling
+     (130px covers the page padding, the two headings and the gap; card height is 4/3 of its width). */
+  .wt-cols { display: grid; gap: 20px; width: min(100%, calc((100cqh - 130px) * 1.5 + 36px)); margin-inline: auto; }
+  .wt-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .wt-poster {
+    position: relative; aspect-ratio: 3 / 4; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; padding: 10px;
+    background: #0b0d18; border: 3px solid #0b0d18; border-radius: 6px; box-shadow: 0 4px 0 #0b0d18; overflow: hidden;
+  }
+  .wt-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  /* Scanlines over the art, darkening toward the bottom so the title stays readable. */
+  .wt-poster::before { content: ''; position: absolute; inset: 0; z-index: 1; background: repeating-linear-gradient(#ffffff08 0 1px, transparent 1px 3px), linear-gradient(transparent 40%, #0b0d18f0 82%); }
+  .wt-poster > b, .wt-poster > span { z-index: 2; }
+  .wt-poster b { position: relative; font-family: var(--display); font-weight: 400; font-size: 15px; line-height: 1.15; color: #fff; text-shadow: 0 2px 0 #0b0d18; }
+  .wt-poster span { position: relative; justify-self: start; align-self: flex-start; padding: 1px 5px 0; font-family: var(--num); font-size: 14px; text-transform: uppercase; color: var(--ink); background: var(--paper); border-radius: 2px; }
+  .wt-poster .wt-live { position: absolute; top: 8px; left: 8px; background: var(--accent); color: #fff; }
+  @media (max-width: 640px) {
+    .tb-quests { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    .pc-nav { flex-direction: row; padding: 46px 8px 6px; border-right: 0; border-bottom: 4px solid #0b0d18; }
+    .pc-tab { flex: 1; justify-content: center; padding: 6px 4px; font-size: 11px; }
+    .pc-tab::before { display: none; }
+    .pc-page { padding: 16px 14px 20px; }
+    .wt-cols { width: min(100%, 400px); }
+    .wt-row { grid-template-columns: repeat(2, 1fr); }
   }
   /* Overworld: grass with a dirt road winding through every level, oldest first, ending where Jojo is now. */
   .lv-map {
@@ -230,7 +306,7 @@
   @keyframes lv-bob { 50% { transform: translate(-50%, calc(-100% - 3px)); } }
   @media (prefers-reduced-motion: reduce) { .lv-hero { animation: none; } }
   .lv-node {
-    position: absolute; z-index: 1; transform: translate(-50%, -19px); width: 140px; display: grid; justify-items: center; gap: 7px;
+    position: absolute; z-index: 1; transform: translate(-50%, -19px); width: 160px; display: grid; justify-items: center; gap: 7px;
     padding: 0; background: none; border: 0; font: inherit; cursor: pointer;
   }
   .lv-pin {
@@ -241,6 +317,8 @@
   .lv-node.now .lv-pin { background: var(--gold); color: var(--ink); box-shadow: inset 0 -5px 0 #d9a514, 0 4px 0 #0005, 0 0 0 6px #ffd23f55; }
   /* Projects are stars: an SVG star behind the number. */
   .lv-node.side .lv-pin { background: none; border: 0; box-shadow: none; color: var(--ink); }
+  /* Milestones (graduating) are purple rounded squares, set apart from jobs and projects. */
+  .lv-node.milestone .lv-pin { background: #8e6bd8; border-radius: 9px; box-shadow: inset 0 -5px 0 #6a4bb3, 0 4px 0 #0005; }
   .lv-pin svg { position: absolute; inset: -5px; width: calc(100% + 10px); height: calc(100% + 10px); filter: drop-shadow(0 4px 0 #0005); }
   .lv-pin span { position: relative; }
   .lv-node.side .lv-pin span { top: 2px; font-size: 18px; }
@@ -250,8 +328,14 @@
   .lv-node:focus-visible { outline: none; }
   .lv-node:focus-visible .lv-pin { outline: 3px solid var(--gold); outline-offset: 4px; }
   .lv-label { display: grid; gap: 1px; padding: 3px 8px 4px; text-align: center; line-height: 1.15; color: #fff; background: var(--plaque); border-radius: 3px; }
-  .lv-label b { font-weight: 400; font-size: 13px; }
-  .lv-label small { font-family: var(--num); font-size: 15px; line-height: 1; color: #c9d0e4; }
+  .lv-label b { font-weight: 400; font-size: 13px; white-space: nowrap; }
+  .lv-label em { font-style: normal; font-size: 11px; color: #c9d0e4; }
+  .lv-tag { display: flex; justify-content: center; align-items: center; gap: 5px; margin-top: 2px; white-space: nowrap; font-family: var(--num); font-size: 15px; line-height: 1; color: #c9d0e4; }
+  .lv-tag i { padding: 1px 4px 0; font-style: normal; font-size: 13px; text-transform: uppercase; color: var(--ink); background: var(--sky); border-radius: 2px; }
+  .lv-tag i.full { background: #7ee08f; }
+  .lv-tag i.project { background: var(--gold); }
+  .lv-tag i.grad, .q-status.grad { background: #c3a6f2; }
+  .lv-node[aria-current="true"] .lv-label em, .lv-node[aria-current="true"] .lv-tag { color: var(--muted); }
   .lv-node[aria-current="true"] .lv-label { background: var(--paper); color: var(--ink); box-shadow: 0 0 0 2px var(--ink); }
   .lv-node[aria-current="true"] .lv-label small { color: var(--muted); }
   /* Level card: parchment, like the room's dialog box. */
@@ -259,6 +343,7 @@
   .lv-card .q-status { justify-self: start; }
   .lv-legend { position: absolute; top: 12px; right: 16px; display: flex; gap: 12px; font-family: var(--display); font-size: 10px; color: var(--muted); }
   .lv-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px; background: var(--accent); border: 2px solid var(--ink); border-radius: 50%; }
+  .lv-legend .milestone i { background: #8e6bd8; border-radius: 3px; }
   .lv-legend .side i { background: var(--gold); border-radius: 0; clip-path: polygon(50% 0, 63% 35%, 100% 38%, 71% 60%, 81% 100%, 50% 78%, 19% 100%, 29% 60%, 0 38%, 37% 35%); border: 0; width: 13px; height: 13px; }
   .q-status { display: inline-block; margin-bottom: 2px; padding: 1px 7px 0; font-family: var(--num); font-size: 16px; line-height: 1.1; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink); background: #7ee08f; border: 2px solid var(--ink); border-radius: 3px; }
   .q-status.side { background: var(--gold); }
@@ -398,14 +483,15 @@ const LINKS = {
 
 const CONTENT = {
   pc: { name: 'PC setup', pages: [
-    "My journey so far: every job and side project is a level, from my first internship to where I am now. Pick a level to take a look.",
+    "My journey so far: every job and side project is a level, from my first internship to where I am now. There's also what I play and watch when I'm not working.",
     { quests: true } ] },
   music: { name: 'Keys and guitar', pages: [
     "What I'm currently playing on piano and guitar.",
     { stand: true } ] },
-  jerseys: { name: 'My Teams', pages: [
-    "Maple Leafs, Raptors and Blue Jays. I grew up in Mississauga, so these came with the territory.",
-    "[Add a favourite Leafs, Raptors or Jays moment.]" ] },
+  // Name tags only: hovering (or tapping) a jersey names the team; there's no dialog behind them.
+  leafs: { name: 'Toronto Maple Leafs', tag: true },
+  raptors: { name: 'Toronto Raptors · Vince Carter #15', tag: true },
+  jays: { name: 'Toronto Blue Jays', tag: true },
   spotify: { name: 'Record player', link: 'spotify', pages: [
     "Here's my current rotation: the songs and artists I keep coming back to.",
     { chart: 'rotation' } ] },
@@ -472,10 +558,29 @@ const BINDER = [
   { name: 'Gengar & Mimikyu GX (Tag Team)', img: '/room/cards/gengartag1.jpg', holo: true, note: '' },
   { name: 'Gengar & Mimikyu GX (Tag Team Full Art)', img: '/room/cards/gengartag2.jpg', holo: true, note: '' },
 ];
-// PC quest log. Main quests are jobs, side quests are projects, newest first. link is optional (repo or demo URL).
+// PC quest log. Main quests are jobs (kind: 'Internship' or 'Full-time'), side quests are projects, newest first. link is optional (repo or demo URL).
 const PLAYER = { name: 'Jojo Ngai', cls: 'Management Engineering, University of Waterloo (2021 – 2026)' };
+
+// PC Games tab: one card per game. stat is the headline number or rank; details are extra rows. link (optional) is a stats
+// profile shown as a button. logo is the game's logo as pixel art (icon, a PIX drawing, is the fallback). badge is a pixel-art rank image shown beside the stat, or beside the
+// detail row named by badgeAt. inactive greys a card out.
+const GAMES = [
+  { name: 'Valorant', icon: 'crosshair', logo: '/room/games/valorant-logo.png', c: '#ff5a5f', label: 'Peak rank', stat: 'Ascendant 2', badge: '/room/games/valorant-ascendant-2.png', details: [['Main', 'Jett'], ['Now', 'Unranked']],
+    link: 'https://tracker.gg/valorant/profile/riot/Lil%20Projo%23ojoj/overview?platform=pc&playlist=deathmatch&season=d816f426-48ea-f052-117f-9697a155b319' },
+  { name: 'Brawl Stars', icon: 'trophy', logo: '/room/games/brawl-stars-logo.png', c: '#ffc93c', label: 'Peak rank', stat: 'Masters', badge: '/room/games/brawl-stars-masters.png', details: [['Trophies', '99,463'], ['Mains', 'Piper & Angelo']] },
+  { name: 'Clash Royale', icon: 'crown', logo: '/room/games/clash-royale-logo.png', c: '#5aa8ff', label: 'Peak rank', stat: 'Ultimate Champion', badge: '/room/games/clash-royale-ultimate-champion.png', details: [['Win condition', 'Hog Rider']], link: 'https://statsroyale.com/profile/8V9PYPL' },
+  { name: 'Clash of Clans', icon: 'castle', logo: '/room/games/clash-of-clans-logo.png', c: '#7ccf5a', label: 'Base', stat: 'Town Hall 15', badge: '/room/games/clash-of-clans-th15.png', details: [['Status', 'Retired for now']], inactive: true, link: 'https://clashspot.net/en/player/20JQ8QRL9/view' },
+];
+// PC Watch tab: what I'm watching now and my all-time favourites. c tints each poster card; icon is a PIX drawing.
+// Posters live in watch/, resized to about 2x the card width.
+const WATCH = {
+  now: [{ title: 'Death Note', type: 'Anime', poster: 'death-note' }, { title: 'Alchemy of Souls', type: 'K-drama', poster: 'alchemy-of-souls' },
+    { title: 'Dr. Stone', type: 'Anime', poster: 'dr-stone' }, { title: 'Tokyo Revengers', type: 'Anime', poster: 'tokyo-revengers' }],
+  favs: [{ title: 'Code Geass', type: 'Anime', poster: 'code-geass' }, { title: 'Game of Thrones', type: 'TV series', poster: 'game-of-thrones' },
+    { title: 'Attack on Titan', type: 'Anime', poster: 'attack-on-titan' }, { title: 'Crash Landing on You', type: 'K-drama', poster: 'crash-landing-on-you' }],
+};
 const QUESTS = [
-  { type: 'main', title: 'Software Engineer', org: 'Resonate AI', when: 'May 2026 – Present', where: 'San Francisco, CA',
+  { type: 'main', kind: 'Full-time', title: 'Software Engineer', org: 'Resonate AI', when: 'May 2026 – Present', where: 'San Francisco, CA',
     blurb: 'AI voice and SMS agents for dental clinics.',
     log: [
       'Designed a TypeScript abstraction layer that unifies 6 dental scheduling systems (Dentrix, OpenDental and more) behind one interface, so AI voice and SMS agents can book, reschedule and cancel appointments on any of them.',
@@ -484,7 +589,7 @@ const QUESTS = [
       'Led engineering for pilots and new AI agent launches across customers totaling $100K+ ARR, owning integration setup, prompt tuning and production fixes.',
     ],
     loot: ['TypeScript', 'LLM evals', 'Voice & SMS agents', 'Prompt engineering', 'Dentrix', 'OpenDental'] },
-  { type: 'main', title: 'Software Engineer', org: 'Opener', when: 'Sept 2025 – Dec 2025', where: 'Toronto, ON',
+  { type: 'main', kind: 'Internship', title: 'Software Engineer', org: 'Opener', when: 'Sept 2025 – Dec 2025', where: 'Toronto, ON',
     blurb: 'Client-facing features, data ingestion and backend development.',
     log: [
       'Built a TypeScript/React bulk-upload system for unlimited store ingestion, using BullMQ background jobs and Hasura GraphQL APIs, with a Google Places parsing pipeline that enriches CSV uploads and fully automates store onboarding.',
@@ -493,7 +598,7 @@ const QUESTS = [
       'Redesigned user settings with OpenAI-written custom sales emails, configurable follow-up schedules on email queues, and stronger validation.',
     ],
     loot: ['TypeScript', 'React', 'Node.js', 'GraphQL', 'SQL', 'Hasura', 'BullMQ', 'Railway', 'Langfuse', 'Stytch'] },
-  { type: 'main', title: 'Machine Learning Engineer', org: 'MissingWealth', when: 'May 2025 – Aug 2025', where: 'Toronto, ON',
+  { type: 'main', kind: 'Internship', title: 'Machine Learning Engineer', org: 'MissingWealth', when: 'May 2025 – Aug 2025', where: 'Toronto, ON',
     blurb: 'An email classification pipeline on Google Cloud.',
     log: [
       'Deployed a GCP ETL pipeline (Cloud Storage, Python and Vertex AI) that processed and cleaned 50k+ emails for automated triage.',
@@ -502,7 +607,7 @@ const QUESTS = [
       'Automated most of the email triage workflow, cutting manual review and making processing more consistent.',
     ],
     loot: ['Python', 'GCP', 'Vertex AI', 'Gemini', 'Pandas', 'scikit-learn', 'NumPy'] },
-  { type: 'main', title: 'Data Scientist', org: 'RBC', when: 'Jan 2025 – Apr 2025', where: 'Toronto, ON',
+  { type: 'main', kind: 'Internship', title: 'Data Scientist', org: 'RBC', when: 'Jan 2025 – Apr 2025', where: 'Toronto, ON',
     blurb: 'Conversational data analysis and classification models.',
     log: [
       "Designed and deployed a production ETL workflow (Python, internal APIs and Postgres) that ingests millions of utterances from RBC's virtual assistant.",
@@ -511,7 +616,7 @@ const QUESTS = [
       'Containerized the pipelines and deployed them on Helios for scheduled, reproducible runs.',
     ],
     loot: ['Python', 'SQL', 'Postgres', 'BERTopic', 'scikit-learn', 'Docker', 'Postman'] },
-  { type: 'main', title: 'Data Analyst', org: 'RBC', when: 'May 2024 – Aug 2024', where: 'Toronto, ON',
+  { type: 'main', kind: 'Internship', title: 'Data Analyst', org: 'RBC', when: 'May 2024 – Aug 2024', where: 'Toronto, ON',
     blurb: 'Data analytics, reporting and optimization.',
     log: [
       'Automated financial and employee reporting with Python and scheduled scripts, removing all manual steps.',
@@ -520,7 +625,7 @@ const QUESTS = [
       'Optimized SQL queries and Superset charts so dashboards loaded faster.',
     ],
     loot: ['Python', 'Pandas', 'SQL', 'Superset'] },
-  { type: 'main', title: 'Data Governance Analyst', org: 'Toyota Canada', when: 'Sep 2023 – Dec 2023', where: 'Toronto, ON',
+  { type: 'main', kind: 'Internship', title: 'Data Governance Analyst', org: 'Toyota Canada', when: 'Sep 2023 – Dec 2023', where: 'Toronto, ON',
     blurb: 'Data quality, dashboards and automation.',
     log: [
       'Delivered data quality and reporting insights by querying, cleaning and joining enterprise data across many SQL tables.',
@@ -537,14 +642,17 @@ const QUESTS = [
       'Designed the UI with tabs, a Cmd/Ctrl+Shift+F shortcut, a right-click menu and green highlights on filled fields, all on local-only storage.',
     ],
     loot: ['JavaScript', 'HTML', 'CSS', 'Chrome Extension APIs'] },
-  { type: 'side', title: 'Portfolio', when: 'Dec 2025',
-    blurb: 'A Spotify-inspired portfolio website (the one before this room).',
+  { type: 'milestone', kind: 'Graduated', title: 'BASc, Management Engineering', org: 'University of Waterloo', when: 'May 2026', where: 'Waterloo, ON',
+    blurb: 'Finished my degree in Management Engineering at the University of Waterloo (2021 – 2026).', log: [], loot: [] },
+  { type: 'side', title: 'NBA Trade Support', when: 'Jan 2026 – Present',
+    blurb: 'A decision support tool that reads your fantasy NBA team and recommends who to trade for.',
     log: [
-      'Built a portfolio site in React and Node.js, hosted on Vercel.',
-      'Designed the interface around Spotify, with my experience laid out as playlists.',
-      'Added an audio player so visitors can play the songs tied to each chapter.',
+      'Built a Next.js and FastAPI app that pulls live NBA player and team data through nba_api.',
+      'Scores a team against the league to find which stat categories it needs and which it can trade away.',
+      'Recommends trade targets that fill those needs without hurting your strengths, with OpenAI explaining each trade.',
+      'Added player rankings and a draft simulator.',
     ],
-    loot: ['React', 'Node.js', 'Vercel'] },
+    loot: ['TypeScript', 'Next.js', 'Python', 'FastAPI', 'nba_api', 'OpenAI'] },
   { type: 'side', title: 'TradeWatt', when: 'May 2025 – Aug 2025',
     blurb: 'Energy market analysis and price prediction with machine learning.',
     log: [
@@ -664,73 +772,92 @@ function blit(p, id) {
 }
 const draw = (p, id) => (p.hide ? null : p.rows ? blit(p, id) : box(p, id, false));
 
+// Wall jerseys, drawn from photos of my own and lit from the top left: Leafs home blue, Vince Carter's purple Raptors #15, Jays powder blue.
 const LEAFS = [
-  "..........gg..........",
-  ".........g..g.........",
-  "......kkkkwwkkkk......",
-  "....kkbbbbwwbbbbkk....",
-  "..kkbbbbbbkkbbbbbbkk..",
-  ".kbbbbbbbbbbbbbbbbbbk.",
-  "kbbbbbbbbbbbbbbbbbbbbk",
-  "kbbbbkbbbbbbbbbbkbbbbk",
-  "kbbbbkbbbbbbbbbbkbbbbk",
-  "kbbbbkbwwwbwbwbbkbbbbk",
-  "kwwwwkbbbwbwbwbbkwwwwk",
-  "kbbbbkbwwwbwwwbbkbbbbk",
-  "kwwwwkbbbwbbbwbbkwwwwk",
-  "kbbbbkbwwwbbbwbbkbbbbk",
-  "kkkkkkbbbbbbbbbbkkkkkk",
-  ".....kbbbbbbbbbBk.....",
-  ".....kbbbbbbbbbBk.....",
-  ".....kwwwwwwwwwwk.....",
-  ".....kbbbbbbbbbBk.....",
-  ".....kwwwwwwwwwwk.....",
-  ".....kbbbbbbbbbBk.....",
-  ".....kkkkkkkkkkkk.....",
+  "..............gg..............",
+  ".............g..g.............",
+  "..........kkkwwwwkkk..........",
+  "......kkkkHHHkkkkHHHkkkk......",
+  "....kkHHHHbbbHkkHbbbHHHHkk....",
+  "..kkHHbbbbbbbbHHbbbbbbbbHHkk..",
+  ".kHHbbbbbbbbbbbbbbbbbbbbbbHHk.",
+  "kHbbbbBBbbbbbbbbbbbbbBBbbbbbHk",
+  "kHbbbbBkHbbbbwbbwbbbbBkHbbbbBk",
+  "kHbbbbBkHbbbbbbbbbbbbBkHbbbbBk",
+  "kHbbbbBkHbbbbbwwbbbbbBkHbbbbBk",
+  "kHbbbbBkHbbbbwwwwbbbbBkHbbbbBk",
+  "kHbbbbBkHbbbwwwwwwbbbBkHbbbbBk",
+  "kHbbbbBkHwbbwwwwwwbbwBkHbbbbBk",
+  "kwwwwwwkHwwbwwwwwwbwwBkwwwwwwk",
+  "kHbbbbBkHwwwwwwwwwwwwBkHbbbbBk",
+  "kHbbbbBkwwwwwwwwwwwwwwkHbbbbBk",
+  "kwwwwwwkHwwwwwwwwwwwwBkwwwwwwk",
+  "kHbbbbBkHWnwnnwnnwnnWBkHbbbbBk",
+  "kHbbbbBkHbwwwwwwwwwwbBkHbbbbBk",
+  "kHBBBBBkHwWWWbwwbWWWwBkHBBBBBk",
+  "kkkkkkkkHbBbbbWWbbbBbBkkkkkkkk",
+  ".......kHbBbbbbbbbbBbBk.......",
+  ".......kHbBbbbbbbbbBbBk.......",
+  ".......kwwwwwwwwwwwwwwk.......",
+  ".......kWWWWWWWWWWWWWWk.......",
+  ".......kHbBbbbbbbbbBbBk.......",
+  ".......kwwwwwwwwwwwwwwk.......",
+  ".......kHBBBBBBBBBBBBBk.......",
+  ".......kkkkkkkkkkkkkkkk.......",
 ];
 const RAPTORS = [
-  ".......gg.......",
-  "......g..g......",
-  "...kkk....kkk...",
-  "...kKk....kKk...",
-  "...kKk....kKk...",
-  "..kKrKk..kKrKk..",
-  ".kKrrrKkkKrrrKk.",
-  "kKrrrrrKKrrrrrKk",
-  "kKrrrrrrrrrrrrKk",
-  "kKrrrrrrrrrrrrKk",
-  "kKrrrrwrwrrrrrKk",
-  "kKrrrrwrwrrrrrKk",
-  "kKrrrrwwwwrrrrKk",
-  "kKrrrrrrwrrrrrKk",
-  "kKrrrrrrwrrrrrKk",
-  "kKrrrrrrwrrrrrKk",
-  "kKrrrrrrrrrrrRKk",
-  "kKrrrrrrrrrrrRKk",
-  "kKKKKKKKKKKKKKKk",
-  "kkkkkkkkkkkkkkkk",
+  "...........gg...........",
+  "..........g..g..........",
+  "....kkkk........kkkk....",
+  "....krrk........krrk....",
+  "....krPk........khrk....",
+  "....krphk......khprk....",
+  "...krppPkkkkkkkkhpprk...",
+  "..krpppprrrrrrrrpppphrk.",
+  ".krpppppppppppppppppprk.",
+  "krpppppppppppppppppppprk",
+  "khpspwwwwwwwwwwwwwwpspPk",
+  "khpspWpWWpWWpWpWpWWpspPk",
+  "khpsppPPPPPPppppppppspPk",
+  "khpspPPRRRRPPpwPwwwpspPk",
+  "khpspPRRwRRRPwwPwpppspPk",
+  "khpspPRRRttRPpwPWwppspPk",
+  "khpsPPPRRRPPppwPppwpspPk",
+  "khpsPRRwwwRPPpwPppWpspPk",
+  "khpssRRwWwRRPwWwpwppspPk",
+  "khpsssRwPwRPpppPppppspPk",
+  "khpspPRRPRRPpppPppppspPk",
+  "khpspwwPPwwppppPppppspPk",
+  "khpsppppPppppppPppppspPk",
+  "khpsppppPppppppPppppspPk",
+  "khpsppppPppppppPppppspPk",
+  "krrrrrrrrrrrrrrrrrrrrrrk",
+  "kkkkkkkkkkkkkkkkkkkkkkkk",
 ];
 const JAYS = [
-  ".........gg.........",
-  "........g..g........",
-  "......kkkwwkkk......",
-  "....kkbbbwwbbbkk....",
-  "..kkbbbbbbBbbbbbkk..",
-  ".kbbbbbbbbwbbbbbbbk.",
-  "kbbbbbbbbbBbbbbbbbbk",
-  "kbbbbkbbbbBbbbkbbbbk",
-  "krrrrkbbbbwbbbkrrrrk",
-  "kkkkkkbbbbBbbbkkkkkk",
-  ".....kwwwbbwwwk.....",
-  ".....kbbwbbbbwk.....",
-  ".....kwwwbbbbwk.....",
-  ".....kwbbbbbwbk.....",
-  ".....kwwwbbbwbk.....",
-  ".....kbbbbBbbBk.....",
-  ".....kbbbbBbbBk.....",
-  ".....kbbbbwbbBk.....",
-  ".....krrrrrrrrk.....",
-  ".....kkkkkkkkkk.....",
+  ".............gg.............",
+  "............g..g............",
+  "..........kkkkkkkk..........",
+  ".......kkHHHnnnnHHHkk.......",
+  "....kkHHHLLLLnnLLLLHHHkk....",
+  "..kkHHLLLLLLLLLLLLLLLLHHkk..",
+  ".kHHLLLLLLLLLLLLLLLLLLLLHHk.",
+  "kHLLLLLLLLnnnnLnnnnLLLLLLLHk",
+  "kHLLLLLLnnLnLnwnLnLnnLLLLLDk",
+  "kHLLLLLnnLLLLLLLLLLLnnLLLLDk",
+  "kHLLLLLLLLLLLLwLLLLLLLLLLLDk",
+  "kwwwwwLLLDLLLLLLLLDLLDwwwwwk",
+  "kkkkkkHLLDLLLLLLbbbLLDkkkkkk",
+  ".....kHLLDLLLLwbbbwkLDk.....",
+  ".....kHLLDLLLLLbbbwwrDk.....",
+  ".....kHLLDLLLLwLLbbrrDk.....",
+  ".....kHLLDLLLLLLLLDLLDk.....",
+  ".....kHLLDLLLLLLLLDLLDk.....",
+  ".....kHLLDLLLLwLLLDLLDk.....",
+  ".....kHLLDLLLLLLLLDLLDk.....",
+  ".....kHLLDLLLLwLLLDLLDk.....",
+  ".....kDDDDDDDDDDDDDDDDk.....",
+  ".....kkkkkkkkkkkkkkkkkk.....",
 ];
 const BALL = [".....ddd.....", "...ddokodd...", "..doookoood..", ".dkhhhkoookd.", ".dkhhhkoookd.", "dookhokookoOd", "dkkkkkkkkkkkd", "dookookookOOd", ".dkoookoOOkd.", ".dkoookOOOkd.", "..doookOOOd..", "...ddOkOdd...", ".....ddd....."];
 const GLOVE = [".kkk.kkk.kkk...", "khhLkhhLkhhLk..", "khlLkhlLkhlLkkk", "khlLkhlLkhlLtlk", "khllllllllllLtk", "khlpppppppllLlk", "khpPPPPPPPplLlk", "khpPtPtPtPplLlk", "khpPPPPPPPplLk.", "kllpPPPPPplLk..", ".kllpppppllLk..", "..kkLLLLLLkk...", "...kttttttk....", "....kkkkkk....."];
@@ -892,10 +1019,10 @@ const ITEMS = [
     B(6.66, 0.06, 3.23, 0.3, 0.32, 0.55, '#d9473f'),
     B(6.66, 0.38, 3.4, 0.3, 0.005, 0.2, '#f4efe0', { ol: false, cs: ['#f4efe0', '#f4efe0', '#f4efe0'] }),
   ] },
-  { key: 'jerseys', wall: true, f: [0, 1.1, 0.3, 3.9], parts: [
-    decal('f', 0.06, 1.75, 3.95, LEAFS, { k: '#0f1f3d', b: '#1d4f9e', B: '#163f80', w: '#f4f4f0', g: '#5b5b66' }, { center: true, x: 0, y: 1.5, z: 2.43, w: 0.08, d: 1.2, h: 1.37 }),
-    decal('f', 0.06, 3.2, 3.95, RAPTORS, { k: '#2a0b10', K: '#22232b', r: '#cf2a3a', R: '#a81f2d', w: '#f4f4f0', g: '#5b5b66' }, { center: true, x: 0, y: 3.1, z: 2.55, w: 0.08, d: 1.0, h: 1.25 }),
-    decal('f', 0.06, 4.5, 3.95, JAYS, { k: '#0d2a5c', b: '#2c6fd1', B: '#2358ab', w: '#f4f4f0', r: '#e4322b', g: '#5b5b66' }, { center: true, x: 0, y: 4.0, z: 2.7, w: 0.08, d: 1.0, h: 1.25 }),
+  { wall: true, f: [0, 0.6, 0.3, 5.0], parts: [
+    { k: 'leafs', ...decal('f', 0.06, 1.55, 4.1, LEAFS, { k: '#0f1f3d', b: '#1d4f9e', w: '#f4f4f0', n: '#1d3f86', g: '#5b5b66', W: '#c9cfdc', H: '#2f66bd', B: '#163f80' }, { center: true, x: 0, y: 0.61, z: 2.22, w: 0.08, d: 1.88, h: 1.88 }) },
+    { k: 'raptors', ...decal('f', 0.06, 3.4, 4.0, RAPTORS, { k: '#17121f', p: '#5a2d8c', s: '#b9b4c6', r: '#d0293a', w: '#f4f4f0', R: '#e03a2e', t: '#f4f4f0', g: '#5b5b66', d: '#8f1d22', W: '#c9cfdc', h: '#6f3ba8', P: '#43206b' }, { center: true, x: 0, y: 2.65, z: 2.31, w: 0.08, d: 1.5, h: 1.69 }) },
+    { k: 'jays', ...decal('f', 0.06, 5.15, 4.1, JAYS, { k: '#0d2a5c', L: '#5aa9e0', n: '#13294b', w: '#f4f4f0', b: '#1f5fbf', r: '#e4322b', g: '#5b5b66', W: '#c9cfdc', H: '#86c6f2', D: '#3f8cc4' }, { center: true, x: 0, y: 4.28, z: 2.66, w: 0.08, d: 1.75, h: 1.44 }) },
   ] },
   { key: 'sports', wall: true, block: true, f: [0, 4.15, 0.68, 1.9], parts: snowGear() },
   { key: 'sports', block: true, f: [0.72, 4.25, 0.9, 2.15], parts: [
@@ -1243,7 +1370,7 @@ let hoverKey = null, nearKey = null, flashKey = null, flashT = 0;
 function render(time) {
   drawSky(time);
   for (let i = 0; i < fb.length; i++) if (sfb[i]) { fb[i] = sfb[i]; idb[i] = sid[i]; }
-  const hl = hoverKey || nearKey || (flashT > 0 ? flashKey : null);
+  const hl = hoverKey || tapKey || nearKey || (flashT > 0 ? flashKey : null);
   for (const it of wallItems) for (const p of it.parts) draw(p, tid(p.key));
   let lastFront = -1;
   floorItems.forEach((it, i) => { const [fx, fy, fw, fd] = it.f; if (player.x >= fx + fw - 0.01 || player.y >= fy + fd - 0.01) lastFront = i; });
@@ -1430,14 +1557,16 @@ function renderBinder() {
 // Level select: jobs and projects as levels on an overworld road, oldest first, ending at the job Jojo is in now.
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const questStart = q => { const m = q.when.match(/([a-z]{3})[a-z]*\.? (\d{4})/i); return m ? +m[2] * 12 + MONTHS.indexOf(m[1].toLowerCase()) : 0; };
-const isCurrent = q => /present$/i.test(q.when);
+// The job that runs to "Present" is where Jojo stands; ongoing side projects don't move the character.
+const isCurrent = q => q.type === 'main' && /present$/i.test(q.when);
 // "May 2025 – Aug 2025" → "2025", "Jan 2024 – Apr 2025" → "2024 – 2025", "May 2026 – Present" → "2026 – now".
 function questYears(when) {
   const ys = when.match(/\d{4}/g) || [], end = /present$/i.test(when) ? 'now' : ys[ys.length - 1];
   return !ys.length ? when : ys[0] === end ? ys[0] : `${ys[0]} – ${end}`;
 }
-// Trail order: by start date, jobs before projects that start the same month.
-const LEVELS = QUESTS.map((q, i) => i).sort((a, b) => questStart(QUESTS[a]) - questStart(QUESTS[b]) || (QUESTS[a].type === 'side') - (QUESTS[b].type === 'side'));
+// Trail order: by start date; in the same month a milestone comes first, then jobs, then projects.
+const TYPE_ORDER = { milestone: 0, main: 1, side: 2 };
+const LEVELS = QUESTS.map((q, i) => i).sort((a, b) => questStart(QUESTS[a]) - questStart(QUESTS[b]) || TYPE_ORDER[QUESTS[a].type] - TYPE_ORDER[QUESTS[b].type]);
 let questSel = Math.max(0, LEVELS.findIndex(i => isCurrent(QUESTS[i])));
 let lvObserver;
 // Pixel sprites as tiny SVGs: each row is a string of palette keys, '.' is transparent.
@@ -1456,27 +1585,44 @@ const DECO = {
 };
 const HERO = sprite(['..hhhh..', '.hhhhhh.', '.hssssh.', '.sesses.', '..ssss..', '.bbbbbb.', 'sbbbbbbs', 'sbbbbbbs', '..pppp..', '..p..p..', '.kk..kk.'],
   { h: '#3b2a20', s: '#f1c7a0', e: '#1e2233', b: '#3a6fc4', p: '#1e2233', k: '#5a3a22' }, 3);
+// PC pixel art: original icons for the Games and Watch tabs and the menu (nothing copied from the games or shows).
+const K = '#1e2233';
+const PIX = {
+  crosshair: [['.....r.....', '...rrrrr...', '..r..r..r..', '.r...r...r.', '.r.......r.', 'rrrr.w.rrrr', '.r.......r.', '.r...r...r.', '..r..r..r..', '...rrrrr...', '.....r.....'], { r: '#ff5a5f', w: '#fff' }],
+  trophy: [['..kkkkkkk..', 'kkyyylyyykk', 'k.yyylyyy.k', 'k.yyyyyyy.k', '.kkyyyyykk.', '...kyyyk...', '....kyk....', '....kyk....', '...kkkkk...', '..kdddddk..', '..kkkkkkk..'], { k: K, y: '#ffd23f', l: '#fff3b0', d: '#9b6a33' }],
+  crown: [['.k...k...k.', 'kyk.kyk.kyk', 'kyykyyykyyk', 'kyyyyyyyyyk', 'kyyryyybyyk', 'kyyyyyyyyyk', 'kkkkkkkkkkk'], { k: K, y: '#ffd23f', r: '#e04a3f', b: '#5aa8ff' }],
+  castle: [['l.l.....l.l', 'lll.....lll', 'lsl.l.l.lsl', 'lslllllllsl', 'lsssssssssl', 'lsssdddsssl', 'lssdkkkdssl', 'lssdkkkdssl', 'lssdkkkdssl', 'ddddddddddd'], { l: '#d9dde6', s: '#aeb6c6', d: '#7d869c', k: K }],
+  flag: [['b.......', 'brrrrr..', 'brrrrrr.', 'brrrrr..', 'b.......', 'b.......', 'b.......', 'bb......'], { b: '#c9d0e4', r: '#e04a3f' }],
+  pad: [['.wwwwwwwww.', 'wwkwwwwwwww', 'wkkkwwwrwww', 'wwkwwwwwbww', '.wwwwwwwww.', '..ww...ww..'], { w: '#c9d0e4', k: K, r: '#e04a3f', b: '#5aa8ff' }],
+  tv: [['..w..w....', '...ww.....', 'wwwwwwwwww', 'wbbbbbbbbw', 'wbllbbbbbw', 'wbbbbbbbbw', 'wwwwwwwwww', '.w......w.'], { w: '#c9d0e4', b: '#5aa8ff', l: '#bfe2ff' }],
+};
+const pix = (name, px) => sprite(PIX[name][0], PIX[name][1], px);
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.6l-6.4 3.5L7 14l-5.3-5 7.2-.9z" fill="#ffd23f" stroke="#1e2233" stroke-width="2" stroke-linejoin="round"/></svg>';
-function renderQuests() {
+function renderCareer(pane) {
   const map = el('div', 'lv-map'), world = el('div', 'lv-world'), card = el('div', 'lv-card');
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.classList.add('lv-trail'); svg.setAttribute('aria-hidden', 'true');
   for (const c of ['edge', 'road', 'ruts']) { const p = document.createElementNS(svg.namespaceURI, 'path'); p.classList.add(c); svg.append(p); }
   world.append(svg);
   LEVELS.forEach((qi, n) => {
-    const q = QUESTS[qi], b = el('button', 'lv-node' + (q.type === 'side' ? ' side' : '') + (isCurrent(q) ? ' now' : ''));
+    const q = QUESTS[qi], b = el('button', `lv-node ${q.type}` + (isCurrent(q) ? ' now' : ''));
     b.type = 'button'; b.dataset.n = n;
     const pin = el('span', 'lv-pin'), label = el('span', 'lv-label');
     if (q.type === 'side') pin.innerHTML = STAR;
     pin.append(el('span', '', n + 1));
-    label.append(el('b', '', q.org || q.title), el('small', '', questYears(q.when)));
+    // Plaque: company (or project), role for jobs, then a kind tag with the years.
+    const tag = el('span', 'lv-tag');
+    tag.append(el('i', { side: 'project', milestone: 'grad' }[q.type] || (q.kind === 'Full-time' ? 'full' : ''), q.type === 'side' ? 'Project' : q.kind), questYears(q.when));
+    label.append(el('b', '', q.org || q.title));
+    if (q.org) label.append(el('em', '', q.title));
+    label.append(tag);
     b.append(pin, label);
     b.setAttribute('aria-label', `Level ${n + 1}: ${q.org ? `${q.title} at ${q.org}` : q.title}, ${q.when}`);
     b.addEventListener('click', () => selectLevel(n));
     world.append(b);
   });
   map.append(world);
-  tbQuests.replaceChildren(map, card);
+  pane.replaceChildren(map, card);
   layoutLevels();
   lvObserver?.disconnect();
   lvObserver = new ResizeObserver(layoutLevels);
@@ -1484,11 +1630,72 @@ function renderQuests() {
   showQuest();
   map.querySelector(`[data-n="${questSel}"]`)?.scrollIntoView({ block: 'nearest' });
 }
+// PC menu: Career (the level map), Games and Watch.
+const PC_TABS = [['career', 'Career', 'flag'], ['games', 'Games', 'pad'], ['watch', 'Watch', 'tv']];
+let questTab = 'career';
+function renderQuests() {
+  const nav = el('nav', 'pc-nav'), pane = el('div', 'pc-pane');
+  nav.setAttribute('aria-label', 'PC menu');
+  for (const [id, label, icon] of PC_TABS) {
+    const b = el('button', 'pc-tab'), ic = el('span', 'pc-ic');
+    ic.innerHTML = pix(icon, 2);
+    b.append(ic, label);
+    b.type = 'button'; b.setAttribute('aria-pressed', String(id === questTab));
+    b.addEventListener('click', () => { questTab = id; renderQuests(); tbQuests.querySelector('.pc-tab[aria-pressed="true"]').focus(); });
+    nav.append(b);
+  }
+  tbQuests.replaceChildren(nav, pane);
+  if (questTab === 'career') return renderCareer(pane);
+  lvObserver?.disconnect();
+  const page = el('div', 'pc-page');
+  if (questTab === 'games') {
+    const grid = el('div', 'gm-grid');
+    for (const g of GAMES) {
+      const card = el('article', 'gm-card' + (g.inactive ? ' inactive' : '')), dl = el('dl');
+      card.style.setProperty('--c', g.c);
+      const badge = cls => Object.assign(el('img', cls), { src: g.badge, alt: '' });
+      for (const [k, v] of g.details) {
+        const dd = el('dd', '', v);
+        if (g.badge && g.badgeAt === k) dd.prepend(badge('gm-badge-sm'));
+        dl.append(el('dt', '', k), dd);
+      }
+      const stat = el('span', 'gm-stat', g.stat);
+      if (g.badge && !g.badgeAt) stat.prepend(badge('gm-badge-lg'));
+      const art = el('span', 'gm-art');
+      if (g.logo) art.append(Object.assign(el('img'), { src: g.logo, alt: `${g.name} logo` })); else art.innerHTML = pix(g.icon, 4);
+      // Header row: name on the left, inactive badge and logo on the right, so the rank below gets the full width.
+      const head = el('div', 'gm-head');
+      head.append(el('span', 'gm-name', g.name));
+      if (g.inactive) head.append(el('span', 'gm-badge', 'Inactive'));
+      head.append(art);
+      card.append(head, el('span', 'gm-label', g.label), stat, dl);
+      if (g.link) card.append(Object.assign(el('a', 'gm-link', 'View stats ↗'), { href: g.link, target: '_blank', rel: 'noopener' }));
+      grid.append(card);
+    }
+    page.append(el('h3', 'pc-h', 'Games'), el('p', 'pc-sub', 'What I play, and the best I\u2019ve done.'), grid);
+  } else {
+    const cols = el('div', 'wt-cols');
+    for (const [key, label] of [['now', 'Currently watching'], ['favs', 'All-time favourites']]) {
+      const sec = el('section'), row = el('div', 'wt-row');
+      for (const w of WATCH[key]) {
+        const p = el('div', 'wt-poster');
+        p.append(Object.assign(el('img', 'wt-img'), { src: `watch/${w.poster}.jpg`, alt: '', loading: 'lazy' }));
+        if (key === 'now') p.append(el('span', 'wt-live', 'Watching'));
+        p.append(el('b', '', w.title), el('span', '', w.type));
+        row.append(p);
+      }
+      sec.append(el('h3', 'pc-h', label), row);
+      cols.append(sec);
+    }
+    page.append(cols);
+  }
+  pane.append(page);
+}
 // Snake the road across rows; at each row's end it swings out toward the edge so it never runs through a label.
 // Scenery fills the gaps between levels, a signpost marks the first level of each year, and Jojo stands on the current one.
 function layoutLevels() {
   const map = tbQuests.querySelector('.lv-map'), world = map?.querySelector('.lv-world'); if (!world) return;
-  const w = map.clientWidth, cols = w < 420 ? 2 : w < 640 ? 3 : 4, rowH = 132, top = 78, edgeX = 30;
+  const w = map.clientWidth, cols = w < 420 ? 2 : w < 640 ? 3 : 4, rowH = 140, top = 68, edgeX = 30;
   const pts = LEVELS.map((_, n) => {
     const row = Math.floor(n / cols), c = n % cols, col = row % 2 ? cols - 1 - c : c;
     return [(col + 0.5) / cols * w, top + row * rowH];
@@ -1524,7 +1731,7 @@ function layoutLevels() {
     const [x, y] = pts[n], [px, py] = pts[n - 1];
     if (y !== py) continue;
     deco(kinds[k++ % kinds.length], (x + px) / 2, y - 22);
-    if (n % 3 === 0) deco(kinds[(k + 3) % kinds.length], (x + px) / 2 + 26, y + 54);
+    if (n % 3 === 0) deco(kinds[(k + 3) % kinds.length], (x + px) / 2, y + 54);
   }
   const last = pts[pts.length - 1], rowsUsed = Math.ceil(LEVELS.length / cols), lastCols = LEVELS.length - (rowsUsed - 1) * cols;
   for (let c = lastCols; c < cols; c++) {
@@ -1542,13 +1749,13 @@ function selectLevel(n) {
 function showQuest() {
   const q = QUESTS[LEVELS[questSel]], card = tbQuests.querySelector('.lv-card');
   tbQuests.querySelectorAll('.lv-node').forEach(b => b.setAttribute('aria-current', String(+b.dataset.n === questSel)));
-  const status = q.type === 'side' ? ['side', '★ Side quest'] : isCurrent(q) ? ['active', '▶ In progress'] : ['', '✓ Cleared'];
+  const status = q.type === 'side' ? ['side', '★ Project'] : q.type === 'milestone' ? ['grad', '◆ Milestone · Graduated'] : isCurrent(q) ? ['active', `▶ ${q.kind} · In progress`] : ['', `✓ ${q.kind} · Cleared`];
   const meta = el('p', 'q-meta');
   if (q.org) meta.append(el('b', '', q.org), ' · ');
   meta.append(el('span', 'q-when', q.when));
   if (q.where) meta.append(` · ${q.where}`);
   const legend = el('div', 'lv-legend');
-  legend.append(el('span', 'main', 'Job'), el('span', 'side', 'Project'));
+  legend.append(el('span', 'main', 'Job'), el('span', 'side', 'Project'), el('span', 'milestone', 'Milestone'));
   legend.querySelectorAll('span').forEach(s => s.prepend(el('i')));
   const kids = [legend, el('span', 'q-status ' + status[0], `Level ${questSel + 1} · ${status[1]}`), el('h3', 'q-title', q.title), meta];
   if (q.blurb) kids.push(el('p', 'q-blurb', q.blurb));
@@ -1621,7 +1828,7 @@ function openDialog(name, pages, link) {
 tbLink.addEventListener('click', e => {
   e.stopPropagation();
 });
-function openItem(key) { const c = CONTENT[key]; if (c) { flashKey = key; flashT = 1.5; openDialog(c.name, c.pages, c.link); } }
+function openItem(key) { const c = CONTENT[key]; if (c && !c.tag) { flashKey = key; flashT = 1.5; openDialog(c.name, c.pages, c.link); } }
 function closeDialog() { dialog.open = false; tb.hidden = true; tb.classList.remove('is-binder', 'is-quests', 'is-stand', 'is-modal'); tbStand.replaceChildren(); }
 function advance() {
   const full = pageLen(dialog.pages[dialog.page]);
@@ -1653,7 +1860,7 @@ addEventListener('keydown', e => {
   if (!cardZoom.hidden) { if (k === 'escape' || k === 'e' || k === ' ' || k === 'enter') { e.preventDefault(); closeZoom(); } return; }
   if (e.target === npSeek) return;
   // On the level map, arrows step along the trail instead of walking.
-  if (dialog.open && !tbQuests.hidden && DIRS[k]) { e.preventDefault(); selectLevel(questSel + (k === 'a' || k === 'w' || k === 'arrowleft' || k === 'arrowup' ? -1 : 1)); return; }
+  if (dialog.open && !tbQuests.hidden && questTab === 'career' && DIRS[k]) { e.preventDefault(); selectLevel(questSel + (k === 'a' || k === 'w' || k === 'arrowleft' || k === 'arrowup' ? -1 : 1)); return; }
   if (DIRS[k]) { keys.add(k); e.preventDefault(); }
   else if (k === 'e' || k === ' ' || k === 'enter') {
     if (e.target.closest && e.target.closest('a,button')) return;
@@ -1669,14 +1876,18 @@ cv.addEventListener('pointermove', e => {
   if (e.pointerType !== 'mouse') return;
   const [x, y] = logical(e); const id = x >= 0 && y >= 0 && x < LW && y < LH ? idb[y * LW + x] : 0;
   hoverKey = id > 0 && id < 255 ? TARGETS[id - 1] : null;
-  cv.style.cursor = hoverKey ? 'pointer' : 'default';
+  cv.style.cursor = hoverKey && !CONTENT[hoverKey].tag ? 'pointer' : 'default';
 });
 cv.addEventListener('pointerleave', () => { hoverKey = null; });
 cv.addEventListener('pointerdown', e => {
   cv.focus();
   const [x, y] = logical(e); if (x < 0 || y < 0 || x >= LW || y >= LH) return;
   const id = idb[y * LW + x];
-  if (id > 0 && id < 255) { openItem(TARGETS[id - 1]); return; }
+  if (id > 0 && id < 255) {
+    const key = TARGETS[id - 1];
+    if (CONTENT[key].tag) { tapKey = key; clearTimeout(tapTimer); tapTimer = setTimeout(() => tapKey = null, 2200); } else openItem(key);
+    return;
+  }
   const a = (x + 0.5 - OX) / (TW / 2), b = (y + 0.5 - OY) / (TH / 2);
   const wx = (a + b) / 2, wy = (b - a) / 2;
   if (wx > 0 && wy > 0 && wx < RW && wy < RD) { player.target = [wx, wy]; if (dialog.open) closeDialog(); }
@@ -1684,13 +1895,13 @@ cv.addEventListener('pointerdown', e => {
 
 /* ---------- Prompt bubble ---------- */
 const prompt = document.getElementById('prompt'), stage = document.getElementById('stage');
-let promptState = '';
+let promptState = '', tapKey = null, tapTimer;
 function placePrompt() {
-  const key = hoverKey || (dialog.open ? null : nearKey);
+  const key = hoverKey || tapKey || (dialog.open ? null : nearKey);
   if (!key) { if (!prompt.hidden) prompt.hidden = true; promptState = ''; return; }
   const a = ANCHOR[key]; const [sx, sy] = P((a.x0 + a.x1) / 2, (a.y0 + a.y1) / 2, a.top);
   const r = cv.getBoundingClientRect(), s = stage.getBoundingClientRect();
-  const label = (hoverKey ? '' : '<kbd>E</kbd>') + CONTENT[key].name;
+  const label = (hoverKey || tapKey ? '' : '<kbd>E</kbd>') + CONTENT[key].name;
   if (label !== promptState) { prompt.innerHTML = label; promptState = label; }
   prompt.style.left = (r.left - s.left + sx * r.width / LW) + 'px';
   prompt.style.top = (r.top - s.top + (sy - 4) * r.height / LH) + 'px';
