@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Jojo's Room</title>
 <meta name="description" content="Jojo Ngai's portfolio: a pixel-art room to walk around and learn about my work, background and interests.">
+<!-- Link previews (LinkedIn, iMessage, Slack, X): the room as a title card. Absolute URLs, since scrapers need them. -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jojongai.com/room">
+<meta property="og:title" content="Jojo's Room">
+<meta property="og:description" content="Jojo Ngai's portfolio: a pixel-art room to walk around and learn about my work, background and interests.">
+<meta property="og:image" content="https://jojongai.com/room/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A pixel-art bedroom with a name tag reading Jojo Ngai, Software engineer, San Francisco">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Silkscreen:wght@400;700&family=VT323&display=swap">
@@ -639,7 +649,7 @@ const PLAYER = { name: 'Jojo Ngai', cls: 'Management Engineering, University of 
 const GAMES = [
   { name: 'Valorant', icon: 'crosshair', logo: '/room/games/valorant-logo.png', c: '#ff5a5f', label: 'Peak rank', stat: 'Ascendant 2', badge: '/room/games/valorant-ascendant-2.png', details: [['Main', 'Jett'], ['Now', 'Unranked']],
     link: 'https://tracker.gg/valorant/profile/riot/Lil%20Projo%23ojoj/overview?platform=pc&playlist=deathmatch&season=d816f426-48ea-f052-117f-9697a155b319' },
-  { name: 'Brawl Stars', icon: 'trophy', logo: '/room/games/brawl-stars-logo.png', c: '#ffc93c', label: 'Peak rank', stat: 'Masters', badge: '/room/games/brawl-stars-masters.png', details: [['Trophies', '99,463'], ['Mains', 'Piper & Angelo']] },
+  { name: 'Brawl Stars', icon: 'trophy', logo: '/room/games/brawl-stars-logo.png', c: '#ffc93c', label: 'Peak rank', stat: 'Masters', badge: '/room/games/brawl-stars-masters.png', details: [['Trophies', '99,463'], ['Mains', 'Piper & Angelo']], link: 'https://brawlytix.com/player/2Q20YG8V' },
   { name: 'Clash Royale', icon: 'crown', logo: '/room/games/clash-royale-logo.png', c: '#5aa8ff', label: 'Peak rank', stat: 'Ultimate Champion', badge: '/room/games/clash-royale-ultimate-champion.png', details: [['Win condition', 'Hog Rider']], link: 'https://statsroyale.com/profile/8V9PYPL' },
   { name: 'Clash of Clans', icon: 'castle', logo: '/room/games/clash-of-clans-logo.png', c: '#7ccf5a', label: 'Base', stat: 'Town Hall 15', badge: '/room/games/clash-of-clans-th15.png', details: [['Status', 'Retired for now']], inactive: true, link: 'https://clashspot.net/en/player/20JQ8QRL9/view' },
 ];
@@ -653,7 +663,13 @@ const WATCH = {
 };
 // Sports gear locker. Born 2003, so age = year - 2003; no `to` means I still play.
 // note: the fun-fact sentence shown after the dates when a sport is picked.
-const BORN = 2003, LIFE_NOW = 2026;
+const BIRTHDAY = { year: 2003, month: 8, day: 28 }; // Aug 28, 2003
+const BORN = BIRTHDAY.year;
+// My age today, so the locker gains a year (and active sports grow) on each birthday without editing anything.
+const AGE_NOW = (() => {
+  const t = new Date(), before = t.getMonth() + 1 < BIRTHDAY.month || (t.getMonth() + 1 === BIRTHDAY.month && t.getDate() < BIRTHDAY.day);
+  return t.getFullYear() - BORN - (before ? 1 : 0);
+})();
 const SPORTS = [
   { name: 'Skiing', icon: 'skis', c: '#5aa8ff', from: 2009, note: 'Certified ski instructor, 4 years on the job.' },
   { name: 'Baseball', icon: 'baseball', c: '#e04a3f', from: 2014, to: 2021, note: 'Played Rep A at shortstop and second base.' },
@@ -1780,7 +1796,7 @@ function renderQuests() {
       const sec = el('section'), row = el('div', 'wt-row');
       for (const w of WATCH[key]) {
         const p = el('div', 'wt-poster');
-        p.append(Object.assign(el('img', 'wt-img'), { src: `watch/${w.poster}.jpg`, alt: '', loading: 'lazy' }));
+        p.append(Object.assign(el('img', 'wt-img'), { src: `/room/watch/${w.poster}.jpg`, alt: '', loading: 'lazy' }));
         if (key === 'now') p.append(el('span', 'wt-live', 'Watching'));
         p.append(el('b', '', w.title), el('span', '', w.type));
         row.append(p);
@@ -1917,9 +1933,9 @@ function renderStand() {
 tbStand.addEventListener('click', e => e.stopPropagation());
 // Sports gear locker: pick an age and the shelves show what I played then. The blocks under it are the overview and the slider in one.
 const tbLocker = document.getElementById('tbLocker');
-const AGE_MIN = Math.min(...SPORTS.map(s => s.from)) - BORN, AGE_MAX = LIFE_NOW - BORN;
+const AGE_MIN = Math.min(...SPORTS.map(s => s.from)) - BORN, AGE_MAX = AGE_NOW;
 const locker = { age: AGE_MAX, sel: 0, timer: 0, ui: null };
-const startAge = s => s.from - BORN, endAge = s => (s.to ?? LIFE_NOW) - BORN;
+const startAge = s => s.from - BORN, endAge = s => (s.to ? s.to - BORN : AGE_NOW);
 const playedAt = (s, age) => age >= startAge(s) && age <= endAge(s);
 const listNames = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 // Numbers in VT323, like everywhere else, so years and ages read clearly.
