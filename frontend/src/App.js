@@ -341,7 +341,8 @@ function App() {
 
 function AppWrapper() {
   return (
-    <Router>
+    // The pixel room is the homepage now; this Spotify-style portfolio lives under /spotify.
+    <Router basename="/spotify">
       <App />
     </Router>
   );

@@ -1,31 +1,42 @@
 {
     "version": 2,
     "framework": "create-react-app",
-    "rewrites": [
+    "routes": [
         {
-            "source": "/room",
-            "destination": "/room/index.html"
+            "src": "^/room/?$",
+            "status": 307,
+            "headers": {
+                "Location": "/"
+            }
         },
         {
-            "source": "/(.*)",
-            "destination": "/room/index.html"
-        }
-    ],
-    "redirects": [
-        {
-            "source": "/",
-            "destination": "/room",
-            "permanent": false
+            "src": "^/profile/?$",
+            "status": 307,
+            "headers": {
+                "Location": "/spotify/profile"
+            }
         },
         {
-            "source": "/profile",
-            "destination": "/room",
-            "permanent": false
+            "src": "^/playlist/(.*)$",
+            "status": 307,
+            "headers": {
+                "Location": "/spotify/playlist/$1"
+            }
         },
         {
-            "source": "/playlist/:path*",
-            "destination": "/room",
-            "permanent": false
+            "src": "^/$",
+            "dest": "/room/index.html"
+        },
+        {
+            "src": "^/spotify(/.*)?$",
+            "dest": "/index.html"
+        },
+        {
+            "handle": "filesystem"
+        },
+        {
+            "src": "/(.*)",
+            "dest": "/room/index.html"
         }
     ]
 }
