@@ -260,6 +260,20 @@
     .st-tab b { flex: 1; font-size: 15px; }
     .st-tab small { display: none; }
     .st-prog { flex: none; align-self: center; width: 96px; margin-top: 0; padding-top: 0; }
+    /* Phones: the sheet gives up height so the whole stand, tabs and title included, fits on screen. */
+    .st-sheet { height: clamp(160px, calc(100dvh - 450px), 394px); min-height: 0; }
+  }
+  /* Phones held sideways: tabs in one compact row and the sheet takes what's left, so the close button stays on screen. */
+  @media (max-height: 460px) {
+    .textbox.is-stand { padding: 24px 10px 8px; }
+    .tb-stand { gap: 6px; }
+    .st-tabs { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .st-tab { flex-direction: column; align-items: stretch; gap: 2px; padding: 4px 8px; box-shadow: 0 2px 0 var(--ink); }
+    .st-tab b { font-size: 13px; line-height: 1.15; }
+    .st-tab small { display: none; }
+    .st-prog { width: auto; padding-top: 2px; font-size: 13px; }
+    .st-sheet { height: calc(100dvh - 172px); min-height: 0; }
+    .st-credit { font-size: 12px; }
   }
   .is-quests .tb-name { z-index: 2; background: var(--frame); }
   .is-quests .tb-foot { z-index: 2; top: 16px; right: 18px; }
@@ -387,7 +401,8 @@
   .lv-node:focus-visible { outline: none; }
   .lv-node:focus-visible .lv-pin { outline: 3px solid var(--gold); outline-offset: 4px; }
   .lv-label { display: grid; gap: 1px; padding: 3px 8px 4px; text-align: center; line-height: 1.15; color: #fff; background: var(--plaque); border-radius: 3px; }
-  .lv-label b { font-weight: 400; font-size: 13px; white-space: nowrap; }
+  .lv-label { max-width: calc(var(--colw, 200px) - 10px); box-sizing: border-box; }
+  .lv-label b { font-weight: 400; font-size: 13px; }
   .lv-label em { font-style: normal; font-size: 11px; color: #c9d0e4; }
   .lv-tag { display: flex; justify-content: center; align-items: center; gap: 5px; margin-top: 2px; white-space: nowrap; font-family: var(--num); font-size: 15px; line-height: 1; color: #c9d0e4; }
   .lv-tag i { padding: 1px 4px 0; font-style: normal; font-size: 13px; text-transform: uppercase; color: var(--ink); background: var(--sky); border-radius: 2px; }
@@ -480,8 +495,8 @@
     .rings i { height: 8px; margin-left: -6px; width: calc(var(--spine) + 4px); }
     .tb-chart td, .tb-chart th { padding-left: 5px; padding-right: 5px; }
   }
-  /* Smallest phones: a long single word like Passionfruit must still fit. */
-  @media (max-width: 360px) {
+  /* Phones: a long single word like Passionfruit and the artist column must still fit. */
+  @media (max-width: 420px) {
     .textbox.is-chart { padding-left: 14px; padding-right: 14px; }
     .tb-chart { --cover: 28px; --rank: 20px; font-size: 13px; }
     .tb-chart .song { gap: 5px; }
@@ -550,16 +565,16 @@ const CONTENT = {
     { stand: true } ] },
   // Name tags only: hovering (or tapping) a jersey names the team; there's no dialog behind them.
   leafs: { name: 'Toronto Maple Leafs', tag: true },
-  raptors: { name: 'Toronto Raptors · Vince Carter #15', tag: true },
+  raptors: { name: 'Toronto Raptors', tag: true },
   jays: { name: 'Toronto Blue Jays', tag: true },
   spotify: { name: 'Record player', link: 'spotify', pages: [
-    "Here's my current rotation: the songs and artists I keep coming back to.",
+    "I always have music on. Here's my current rotation.",
     { chart: 'rotation' } ] },
   cards: { name: 'Card shelf', pages: [
-    "My 9 most prized Pokémon cards. Click one for a closer look.",
+    "I've been collecting Pokémon cards for a while now. Here are my top 9 grails.",
     { binder: true } ] },
   sports: { name: 'Sports', pages: [
-    "Every sport I've picked up, from skiing at 6 to volleyball this year. Drag through the ages to see what was in my locker.",
+    "Always gotta stay active. Here are the sports I've picked up and played over the years.",
     { locker: true } ] },
   window: { name: 'Window', pages: [
     "I'm originally from Mississauga, Ontario. These days I live and work in San Francisco." ] },
@@ -1789,7 +1804,15 @@ function layoutLevels() {
     const row = Math.floor(n / cols), c = n % cols, col = row % 2 ? cols - 1 - c : c;
     return [(col + 0.5) / cols * w, top + row * rowH];
   });
+  world.style.setProperty('--colw', `${w / cols}px`);
   world.querySelectorAll('.lv-node').forEach((b, n) => { b.style.left = `${pts[n][0]}px`; b.style.top = `${pts[n][1]}px`; });
+  // A long plaque (University of Waterloo) on an edge column slides inward; its pin stays on the road.
+  const wr = world.getBoundingClientRect();
+  world.querySelectorAll('.lv-label').forEach(l => {
+    l.style.translate = '';
+    const r = l.getBoundingClientRect(), dx = Math.max(0, wr.left + 4 - r.left) + Math.min(0, wr.right - 4 - r.right);
+    if (dx) l.style.translate = `${dx}px 0`;
+  });
   const edge = x => (x > w / 2 ? w - edgeX : edgeX);
   let d = `M${pts[0][0]} ${pts[0][1]}`;
   for (let n = 1; n < pts.length; n++) {
@@ -2098,7 +2121,9 @@ function placePrompt() {
   const r = cv.getBoundingClientRect(), s = stage.getBoundingClientRect();
   const label = (hoverKey || tapKey ? '' : '<kbd>E</kbd>') + CONTENT[key].name;
   if (label !== promptState) { prompt.innerHTML = label; promptState = label; }
-  prompt.style.left = (r.left - s.left + sx * r.width / LW) + 'px';
+  // Keep the bubble on screen: a long tag over a jersey near the edge would otherwise run off a phone.
+  const half = prompt.offsetWidth / 2 || 0, x = r.left - s.left + sx * r.width / LW;
+  prompt.style.left = Math.max(half + 6, Math.min(s.width - half - 6, x)) + 'px';
   prompt.style.top = (r.top - s.top + (sy - 4) * r.height / LH) + 'px';
   prompt.hidden = false;
 }
@@ -2141,7 +2166,7 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
-setTimeout(() => openDialog('Jojo', ["Hey, I'm Jojo. Walk around my room and check things out."]), 400);
+setTimeout(() => openDialog('Jojo', ["Hi, I'm Jojo! Welcome to my virtual portfolio. Walk and click around the room to find out more about me."]), 400);
 </script>
 
 </body></html>
